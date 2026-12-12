@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Jarvis AI — AP 10th Class Tutor</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#212121" />
+  <link rel="icon" href="icon.png" />
+  <script src="https://tailwindcss.com"></script>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    @import url('https://googleapis.com');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #212121;
+      color: #ececec;
+      overscroll-behavior-y: none;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #383838; border-radius: 9999px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* ChatGPT Markdown Styles */
+    .prose p { margin-bottom: 0.75rem; line-height: 1.65; }
+    .prose ul, .prose ol { margin-left: 1.25rem; margin-bottom: 0.75rem; }
+    .prose ul { list-style-type: disc; }
+    .prose ol { list-style-type: decimal; }
+    .prose li { margin-bottom: 0.35rem; }
+    .prose strong { color: #ffffff; font-weight: 600; }
+    .prose h3, .prose h4 { font-size: 1.05rem; font-weight: 600; color: #fff; margin-top: 1rem; margin-bottom: 0.4rem; }
+    .prose code { background: #2f2f2f; padding: 0.15rem 0.35rem; border-radius: 0.35rem; font-size: 0.85em; }
+
+    .typing-dot { animation: blink 1.4s infinite both; }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes blink { 0%, 80%, 100% { opacity: 0.2; } 40% { opacity: 1; } }
+  </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden">
+
+  <!-- TOP NAVBAR (ChatGPT Minimal Style with Dual Wallets) -->
+  <header class="h-14 px-3 sm:px-5 flex items-center justify-between border-b border-[#2f2f2f] bg-[#212121] shrink-0 z-20">
+    <div class="flex items-center gap-2">
+      <button id="backBtn" onclick="goBack()" class="hidden p-2 rounded-lg hover:bg-[#2f2f2f] text-gray-300 transition" title="Back">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <div onclick="goHome()" class="flex items-center gap-2 cursor-pointer">
+        <span class="font-semibold text-base tracking-tight text-white">Jarvis AI</span>
+        <span class="hidden sm:inline-block text-[11px] px-2 py-0.5 rounded-full bg-[#2f2f2f] text-gray-300 font-medium">AP SSC 2026–27</span>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDE: STREAK BUTTON + ACHIEVEMENTS BUTTON + SETTINGS -->
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <!-- Streak Wallet Button (Fire + Gems) -->
+      <button onclick="openStreakModal()" title="Daily Streak & 2M/4M Vault"
+        class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#2f2f2f] hover:bg-[#383838] border border-orange-500/30 transition">
+        <span class="text-xs font-semibold text-orange-400">🔥 <span id="headerStreak">0</span></span>
+        <span class="text-gray-600">|</span>
+        <span class="text-xs font-semibold text-sky-300">💎 <span id="headerGems">0</span></span>
+      </button>
+
+      <!-- Achievements Wallet Button (Trophy + Quiz Coins) -->
+      <button onclick="openRankModal()" title="Quiz Achievements & Titles"
+        class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#2f2f2f] hover:bg-[#383838] border border-amber-500/30 transition">
+        <span class="text-xs">🏆</span>
+        <span id="headerCoins" class="text-xs font-semibold text-amber-300">0</span>
+      </button>
+
+      <!-- Groq API Settings -->
+      <button onclick="openApiModal()" title="Groq API Settings" class="p-2 rounded-lg hover:bg-[#2f2f2f] text-gray-300 transition relative">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span id="apiDot" class="w-2 h-2 rounded-full bg-red-500 absolute top-1.5 right-1.5"></span>
+      </button>
+    </div>
+  </header>
+    <!-- VIEW 1: HOME SCREEN (ChatGPT Welcome Interface) -->
+  <main id="homeView" class="flex-1 overflow-y-auto flex flex-col items-center justify-center px-4 py-6">
+    <div class="max-w-xl w-full text-center space-y-5">
+      <div class="w-12 h-12 rounded-2xl bg-white text-black mx-auto flex items-center justify-center font-bold text-xl shadow-lg">
+        J
+      </div>
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-semibold text-white">Hello! Nenu Jarvis AI 👋</h1>
+        <p class="text-sm text-gray-400 mt-1">AP 10th Class lo e subject nerchukundham eeroju?</p>
+      </div>
+
+      <!-- 4 Core Subjects Grid -->
+      <div class="grid grid-cols-2 gap-3 text-left">
+        <button onclick="selectSubject('Biology')" class="p-4 rounded-2xl bg-[#2a2a2a] hover:bg-[#323232] border border-[#383838] transition group">
+          <div class="text-2xl mb-1.5">🧬</div>
+          <div class="font-semibold text-white group-hover:text-emerald-400 transition">Biology</div>
+          <div class="text-xs text-gray-400 mt-0.5">Life Processes, Heredity, Environment</div>
+        </button>
+
+        <button onclick="selectSubject('Physics')" class="p-4 rounded-2xl bg-[#2a2a2a] hover:bg-[#323232] border border-[#383838] transition group">
+          <div class="text-2xl mb-1.5">⚡</div>
+          <div class="font-semibold text-white group-hover:text-sky-400 transition">Physics</div>
+          <div class="text-xs text-gray-400 mt-0.5">Physical Science (Physics & Chemistry)</div>
+        </button>
+
+        <button onclick="selectSubject('Maths')" class="p-4 rounded-2xl bg-[#2a2a2a] hover:bg-[#323232] border border-[#383838] transition group">
+          <div class="text-2xl mb-1.5">📐</div>
+          <div class="font-semibold text-white group-hover:text-amber-400 transition">Maths</div>
+          <div class="text-xs text-gray-400 mt-0.5">All 14 SCERT Chapters</div>
+        </button>
+
+        <button onclick="selectSubject('Social')" class="p-4 rounded-2xl bg-[#2a2a2a] hover:bg-[#323232] border border-[#383838] transition group">
+          <div class="text-2xl mb-1.5">🌍</div>
+          <div class="font-semibold text-white group-hover:text-purple-400 transition">Social</div>
+          <div class="text-xs text-gray-400 mt-0.5">History, Geography, Civics, Economics</div>
+        </button>
+      </div>
+
+      <!-- Daily Streak Quick Banner -->
+      <div onclick="openStreakModal()" class="cursor-pointer p-3.5 rounded-2xl bg-[#2a2a2a] hover:bg-[#313131] border border-orange-500/30 flex items-center justify-between text-left transition">
+        <div class="flex items-center gap-3">
+          <span class="text-xl">🔥</span>
+          <div>
+            <div class="text-xs font-semibold text-white" id="homeStreakTitle">Today's Language Streak Challenge</div>
+            <div class="text-[11px] text-gray-400" id="homeStreakSub">Telugu / English / Hindi question complete chesi +2 💎 earn chey!</div>
+          </div>
+        </div>
+        <span id="homeStreakStatus" class="text-xs px-2.5 py-1 rounded-full bg-orange-500/20 text-orange-300 font-semibold shrink-0">Pending</span>
+      </div>
+
+      <!-- API Key Warning -->
+      <div id="apiWarningBanner" onclick="openApiModal()" class="hidden cursor-pointer p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs">
+        ⚠️ Groq API Key set cheyaledhu. Click here to enter your key!
+      </div>
+    </div>
+  </main>
+
+  <!-- VIEW 2: SUBJECT SYLLABUS (LESSONS LIST) -->
+  <section id="syllabusView" class="hidden flex-1 overflow-y-auto px-4 py-6">
+    <div class="max-w-2xl mx-auto">
+      <div class="mb-4">
+        <h2 id="subjectTitle" class="text-xl font-bold text-white">Subject</h2>
+        <p class="text-xs text-gray-400 mt-0.5">AP SSC 2026–27 English Textbook • Oka lesson select chey mawa</p>
+      </div>
+
+      <!-- Social Branch Filter Pills (Only visible for Social) -->
+      <div id="socialBranchTabs" class="hidden flex gap-2 overflow-x-auto pb-3 mb-2 no-scrollbar">
+        <button onclick="filterSocialBranch('All')" class="branch-pill px-3 py-1 rounded-full text-xs font-medium bg-white text-black">All</button>
+        <button onclick="filterSocialBranch('History')" class="branch-pill px-3 py-1 rounded-full text-xs font-medium bg-[#2f2f2f] text-gray-300">History</button>
+        <button onclick="filterSocialBranch('Geography')" class="branch-pill px-3 py-1 rounded-full text-xs font-medium bg-[#2f2f2f] text-gray-300">Geography</button>
+        <button onclick="filterSocialBranch('Civics')" class="branch-pill px-3 py-1 rounded-full text-xs font-medium bg-[#2f2f2f] text-gray-300">Civics</button>
+        <button onclick="filterSocialBranch('Economics')" class="branch-pill px-3 py-1 rounded-full text-xs font-medium bg-[#2f2f2f] text-gray-300">Economics</button>
+      </div>
+
+      <div id="lessonList" class="space-y-2.5 pb-10"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: CHATGPT TUTOR INTERFACE -->
+  <section id="chatView" class="hidden flex-1 flex flex-col overflow-hidden">
+    <!-- Active Lesson Header -->
+    <div class="px-4 py-2 bg-[#1a1a1a] border-b border-[#2f2f2f] flex items-center justify-between text-xs text-gray-400 shrink-0">
+      <span id="activeLessonBadge" class="truncate font-medium text-gray-300">Lesson Name</span>
+      <button onclick="triggerQuiz()" class="shrink-0 ml-2 px-2.5 py-1 rounded-full bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-600/30 font-medium transition">
+        🎯 Take Quiz (+50 🪙)
+      </button>
+    </div>
+
+    <!-- Messages Scroll Area -->
+    <div id="chatMessages" class="flex-1 overflow-y-auto px-4 py-6">
+      <div class="max-w-2xl mx-auto space-y-6" id="messagesInner"></div>
+    </div>
+
+    <!-- Bottom Floating ChatGPT Input Bar -->
+    <div class="px-4 pb-4 pt-2 bg-[#212121] shrink-0">
+      <div class="max-w-2xl mx-auto">
+        <div class="flex gap-2 overflow-x-auto pb-2 no-scrollbar">
+          <button onclick="sendQuickPrompt('Naku ee topic ardham kaledhu, oka real-life analogy / daily life example tho simple ga cheppu!')" class="shrink-0 text-xs px-3 py-1.5 rounded-full bg-[#2f2f2f] hover:bg-[#3a3a3a] text-gray-200 border border-[#3e3e3e] transition">
+            💡 Real-life Analogy ivvu
+          </button>
+          <button onclick="sendQuickPrompt('Next topic start cheddham, beginner level nunchi simple Tenglish lo cheppu.')" class="shrink-0 text-xs px-3 py-1.5 rounded-full bg-[#2f2f2f] hover:bg-[#3a3a3a] text-gray-200 border border-[#3e3e3e] transition">
+            ➡️ Next Topic cheppu
+          </button>
+          <button onclick="triggerQuiz()" class="shrink-0 text-xs px-3 py-1.5 rounded-full bg-[#2f2f2f] hover:bg-[#3a3a3a] text-amber-300 border border-[#3e3e3e] transition">
+            ✅ Lesson Complete — Quiz Start Chey!
+          </button>
+        </div>
+
+        <form onsubmit="handleUserSubmit(event)" class="relative flex items-end bg-[#2f2f2f] rounded-3xl border border-[#3f3f3f] px-4 py-2.5 shadow-lg focus-within:border-gray-500">
+          <textarea id="userInput" rows="1" placeholder="Jarvis ni emaina adugu (e.g., Topic 2 ardham kaledhu)..."
+            class="w-full bg-transparent text-sm text-white placeholder-gray-400 focus:outline-none resize-none max-h-32 leading-6"
+            onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); handleUserSubmit(event);}"></textarea>
+          <button type="submit" id="sendBtn" class="ml-2 p-2 rounded-full bg-white text-black hover:bg-gray-200 disabled:opacity-40 transition shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+    <!-- VIEW 4: 2M & 4M IMPORTANT QUESTIONS VAULT (UNLOCKS AT 10 STREAK GEMS) -->
+  <section id="impVaultView" class="hidden flex-1 overflow-y-auto px-4 py-6">
+    <div class="max-w-2xl mx-auto space-y-5 pb-10">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-bold text-white flex items-center gap-2">📘 2M & 4M Important Questions</h2>
+          <p class="text-xs text-gray-400 mt-0.5">AP SSC Public Exam Most Expected Questions & Answers</p>
+        </div>
+        <span class="text-xs px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300 font-semibold">Unlocked 💎</span>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-[#2a2a2a] border border-[#383838] space-y-3">
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">1. Select Subject</label>
+          <select id="vaultSubjectSelect" onchange="populateVaultLessons()" class="w-full px-3 py-2.5 rounded-xl bg-[#1f1f1f] border border-[#3e3e3e] text-sm text-white focus:outline-none">
+            <option value="Biology">Biology</option>
+            <option value="Physics">Physics (Physical Science)</option>
+            <option value="Maths">Maths</option>
+            <option value="Social">Social Studies</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">2. Select Lesson</label>
+          <select id="vaultLessonSelect" class="w-full px-3 py-2.5 rounded-xl bg-[#1f1f1f] border border-[#3e3e3e] text-sm text-white focus:outline-none"></select>
+        </div>
+
+        <button onclick="generateImpQuestions()" id="vaultGenBtn" class="w-full py-2.5 rounded-xl bg-white text-black font-semibold text-sm hover:bg-gray-200 transition">
+          ✨ Generate 2M & 4M Important Questions
+        </button>
+      </div>
+
+      <div id="vaultOutput" class="hidden p-5 rounded-2xl bg-[#2a2a2a] border border-[#383838] text-sm text-[#ececec] prose"></div>
+    </div>
+  </section>
+
+  <!-- MODAL 1: GROQ API KEY SETTINGS -->
+  <div id="apiModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-[#2a2a2a] border border-[#3e3e3e] rounded-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="text-lg font-semibold text-white">Groq API Settings</h3>
+        <button onclick="closeApiModal()" class="text-gray-400 hover:text-white">✕</button>
+      </div>
+      <p class="text-xs text-gray-400 leading-relaxed">
+        Nee Groq API Key (<code class="text-gray-200">gsk_...</code>) ikkada paste chey. Idi nee browser <code class="text-gray-200">localStorage</code> lo safe ga untundi.
+      </p>
+      <input id="apiKeyInput" type="password" placeholder="gsk_xxxxxxxxxxxxxxxxxxxx"
+        class="w-full px-3.5 py-2.5 rounded-xl bg-[#1e1e1e] border border-[#3e3e3e] text-sm text-white focus:outline-none focus:border-white" />
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeApiModal()" class="px-4 py-2 rounded-xl text-xs text-gray-300 hover:bg-[#383838]">Cancel</button>
+        <button onclick="saveApiKey()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white text-black hover:bg-gray-200">Save Key</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: ACHIEVEMENTS & QUIZ COINS -->
+  <div id="rankModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-[#2a2a2a] border border-[#3e3e3e] rounded-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="text-lg font-semibold text-white flex items-center gap-2">🏆 Quiz Achievements</h3>
+        <button onclick="closeRankModal()" class="text-gray-400 hover:text-white">✕</button>
+      </div>
+      <div class="p-4 rounded-xl bg-[#1f1f1f] border border-[#363636] flex items-center justify-between">
+        <div>
+          <div class="text-xs text-gray-400">Quiz Coins (Every Attempt)</div>
+          <div id="modalCoins" class="text-2xl font-bold text-amber-400">0 🪙</div>
+        </div>
+        <div class="text-right">
+          <div class="text-xs text-gray-400">Current Rank</div>
+          <div id="modalRankTitle" class="text-base font-bold text-white">Student</div>
+        </div>
+      </div>
+      <p class="text-[11px] text-gray-400">Lesson quizzes lo prathi right answer ki +10 🪙 vasthayi (every attempt).</p>
+      <div id="rankLadder" class="space-y-2 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: DAILY STREAK, GEMS & MARCH 16 CHALLENGE -->
+  <div id="streakModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-[#2a2a2a] border border-[#3e3e3e] rounded-2xl max-w-md w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center">
+        <h3 class="text-lg font-semibold text-white flex items-center gap-2">🔥 Daily Streak & Gems</h3>
+        <button onclick="closeStreakModal()" class="text-gray-400 hover:text-white">✕</button>
+      </div>
+
+      <!-- Streak Stats -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="p-3.5 rounded-xl bg-[#1f1f1f] border border-[#363636]">
+          <div class="text-[11px] text-gray-400">Current Streak</div>
+          <div class="text-xl font-bold text-orange-400 mt-0.5"><span id="modalStreakDays">0</span> Days 🔥</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[#1f1f1f] border border-[#363636]">
+          <div class="text-[11px] text-gray-400">Streak Gems</div>
+          <div class="text-xl font-bold text-sky-400 mt-0.5"><span id="modalStreakGems">0</span> / 250 💎</div>
+        </div>
+      </div>
+
+      <!-- March 16 Unbroken Challenge Info -->
+      <div id="legendTitleBox" class="p-3 rounded-xl bg-gradient-to-r from-orange-500/15 to-amber-500/15 border border-orange-500/30 text-xs space-y-1">
+        <div class="font-semibold text-orange-300">🎯 March 16, 2027 Grand Challenge</div>
+        <div class="text-gray-300 leading-relaxed">
+          Okka roju kuda miss avvakunda daily language activity complete chesthe <strong>250 💎</strong> + exclusive <strong>"🔥 Unbroken Legend"</strong> title unlock avtundi!
+        </div>
+      </div>
+
+      <!-- 10 Gems Unlock: 2M & 4M Important Questions -->
+      <div class="p-3.5 rounded-xl bg-[#1f1f1f] border border-[#363636] flex items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-semibold text-white">📘 2M & 4M Important Questions</div>
+          <div class="text-[11px] text-gray-400 mt-0.5">Requires <strong>10 Streak Gems (💎)</strong></div>
+        </div>
+        <button id="unlockVaultBtn" onclick="openImpVault()" disabled class="px-3 py-2 rounded-xl text-xs font-semibold bg-[#333] text-gray-400 cursor-not-allowed shrink-0">
+          🔒 Need 10 💎
+        </button>
+      </div>
+
+      <!-- Today's Daily Language Activity (Telugu / English / Hindi) -->
+      <div class="p-4 rounded-xl bg-[#1f1f1f] border border-[#3a3a3a] space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-white">📝 Daily Language Activity (+1 🔥 & +2 💎)</span>
+          <span id="dailyLangTag" class="text-[10px] px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 font-semibold">Language</span>
+        </div>
+        <div id="dailyQuestionArea" class="text-xs text-gray-300">Loading today's question...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ================= 1. OFFICIAL AP SSC 2026–27 ENGLISH TEXTBOOK SYLLABUS =================
+    const SYLLABUS = {
+      Biology: [
+        { branch: "Biology", title: "1. Life Processes" },
+        { branch: "Biology", title: "2. Control and Coordination" },
+        { branch: "Biology", title: "3. How do Organisms Reproduce?" },
+        { branch: "Biology", title: "4. Heredity" },
+        { branch: "Biology", title: "5. Our Environment" }
+      ],
+      Physics: [
+        { branch: "Chemistry", title: "1. Chemical Reactions and Equations" },
+        { branch: "Chemistry", title: "2. Acids, Bases and Salts" },
+        { branch: "Chemistry", title: "3. Metals and Non-metals" },
+        { branch: "Chemistry", title: "4. Carbon and its Compounds" },
+        { branch: "Physics", title: "5. Light – Reflection and Refraction" },
+        { branch: "Physics", title: "6. The Human Eye and the Colourful World" },
+        { branch: "Physics", title: "7. Electricity" },
+        { branch: "Physics", title: "8. Magnetic Effects of Electric Current" }
+      ],
+      Maths: [
+        { branch: "Maths", title: "1. Real Numbers" },
+        { branch: "Maths", title: "2. Polynomials" },
+        { branch: "Maths", title: "3. Pair of Linear Equations in Two Variables" },
+        { branch: "Maths", title: "4. Quadratic Equations" },
+        { branch: "Maths", title: "5. Arithmetic Progressions" },
+        { branch: "Maths", title: "6. Triangles" },
+        { branch: "Maths", title: "7. Coordinate Geometry" },
+        { branch: "Maths", title: "8. Introduction to Trigonometry" },
+        { branch: "Maths", title: "9. Some Applications of Trigonometry" },
+        { branch: "Maths", title: "10. Circles" },
+        { branch: "Maths", title: "11. Areas Related to Circles" },
+        { branch: "Maths", title: "12. Surface Areas and Volumes" },
+        { branch: "Maths", title: "13. Statistics" },
+        { branch: "Maths", title: "14. Probability" }
+      ],
+      Social: [
+        { branch: "History", title: "1. The Rise of Nationalism in Europe" },
+        { branch: "History", title: "2. Nationalism in India" },
+        { branch: "History", title: "3. The Making of a Global World" },
+        { branch: "History", title: "4. The Age of Industrialisation" },
+        { branch: "History", title: "5. Print Culture and the Modern World" },
+        { branch: "Geography", title: "6. Resources and Development" },
+        { branch: "Geography", title: "7. Forest and Wildlife Resources" },
+        { branch: "Geography", title: "8. Water Resources" },
+        { branch: "Geography", title: "9. Agriculture" },
+        { branch: "Geography", title: "10. Minerals and Energy Resources" },
+        { branch: "Geography", title: "11. Manufacturing Industries" },
+        { branch: "Geography", title: "12. Lifelines of National Economy" },
+        { branch: "Civics", title: "13. Power Sharing" },
+        { branch: "Civics", title: "14. Federalism" },
+        { branch: "Civics", title: "15. Gender, Religion and Caste" },
+        { branch: "Civics", title: "16. Political Parties" },
+        { branch: "Civics", title: "17. Outcomes of Democracy" },
+        { branch: "Economics", title: "18. Development" },
+        { branch: "Economics", title: "19. Sectors of the Indian Economy" },
+        { branch: "Economics", title: "20. Money and Credit" },
+        { branch: "Economics", title: "21. Globalisation and the Indian Economy" },
+        { branch: "Economics", title: "22. Consumer Rights" }
+      ]
+    };
+
+    const RANKS = [
+      { coins: 500, title: "Rookie", icon: "🥉" },
+      { coins: 1000, title: "Scholar", icon: "🥈" },
+      { coins: 1750, title: "Prodigy", icon: "🥇" },
+      { coins: 2000, title: "Master", icon: "💎" },
+      { coins: 2250, title: "GrandMaster", icon: "👑" }
+    ];
+
+    // ================= 2. APP STATE & DUAL WALLETS =================
+    let currentView = 'home';
+    let selectedSubject = '';
+    let selectedLesson = '';
+    let currentSocialFilter = 'All';
+    let chatHistory = [];
+    let isGenerating = false;
+    let currentDailyQ = null;
+
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function getYesterdayStr() {
+      const d = new Date();
+      d.setDate(d.getDate() - 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    // Wallet #1: Quiz Coins
+    function getQuizCoins() { return parseInt(localStorage.getItem('jarvis_quiz_coins') || '0', 10); }
+    function addQuizCoins(amt) {
+      localStorage.setItem('jarvis_quiz_coins', getQuizCoins() + amt);
+      refreshAllUI();
+    }
+
+    // Wallet #2: Streak & Streak Gems
+    function getStreakData() {
+      const data = JSON.parse(localStorage.getItem('jarvis_streak_data') || '{"streak":0,"gems":0,"lastDate":"","legendUnlocked":false}');
+      if (data.lastDate && data.lastDate !== getTodayStr() && data.lastDate !== getYesterdayStr()) {
+        data.streak = 0;
+        localStorage.setItem('jarvis_streak_data', JSON.stringify(data));
+      }
+      return data;
+    }
+    function saveStreakData(data) {
+      localStorage.setItem('jarvis_streak_data', JSON.stringify(data));
+      refreshAllUI();
+    }
+
+    function refreshAllUI() {
+      // Quiz Coins UI
+      const qCoins = getQuizCoins();
+      document.getElementById('headerCoins').textContent = qCoins;
+      document.getElementById('modalCoins').textContent = `${qCoins} 🪙`;
+      let rank = "Beginner Student";
+      for (const r of RANKS) {
+        if (qCoins >= r.coins) rank = `${r.icon} ${r.title}`;
+      }
+      document.getElementById('modalRankTitle').textContent = rank;
+
+      // Streak & Gems UI
+      const sData = getStreakData();
+      const completedToday = sData.lastDate === getTodayStr();
+      document.getElementById('headerStreak').textContent = sData.streak;
+      document.getElementById('headerGems').textContent = sData.gems;
+      document.getElementById('modalStreakDays').textContent = sData.streak;
+      document.getElementById('modalStreakGems').textContent = sData.gems;
+
+      const statusBadge = document.getElementById('homeStreakStatus');
+      if (completedToday) {
+        statusBadge.textContent = "Done ✅";
+        statusBadge.className = "text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold shrink-0";
+        document.getElementById('homeStreakSub').textContent = `Streak: ${sData.streak} Days 🔥 | Gems: ${sData.gems}/250 💎`;
+      } else {
+        statusBadge.textContent = "Pending";
+        statusBadge.className = "text-xs px-2.5 py-1 rounded-full bg-orange-500/20 text-orange-300 font-semibold shrink-0";
+      }
+
+      // 10 Gems Vault Button State
+      const vaultBtn = document.getElementById('unlockVaultBtn');
+      if (sData.gems >= 10) {
+        vaultBtn.disabled = false;
+        vaultBtn.textContent = "Open Vault →";
+        vaultBtn.className = "px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-500 text-black hover:bg-sky-400 cursor-pointer transition shrink-0";
+      } else {
+        vaultBtn.disabled = true;
+        vaultBtn.textContent = `🔒 ${sData.gems}/10 💎`;
+        vaultBtn.className = "px-3 py-2 rounded-xl text-xs font-semibold bg-[#333] text-gray-400 cursor-not-allowed shrink-0";
+      }
+
+      // Legend Title Display if unlocked
+      if (sData.legendUnlocked) {
+        document.getElementById('legendTitleBox').innerHTML = `
+          <div class="font-bold text-amber-300 text-sm">👑 Title Unlocked: 🔥 Unbroken Legend!</div>
+          <div class="text-gray-200 mt-0.5">March 16 Unbroken Streak complete chesi 250 💎 సాధించావు!</div>
+        `;
+      }
+    }
+
+    function checkApiKeyUI() {
+      const key = (localStorage.getItem('groq_api_key') || '').trim();
+      const dot = document.getElementById('apiDot');
+      const banner = document.getElementById('apiWarningBanner');
+      if (key.startsWith('gsk_')) {
+        dot.classList.replace('bg-red-500', 'bg-emerald-500');
+        banner.classList.add('hidden');
+      } else {
+        dot.classList.replace('bg-emerald-500', 'bg-red-500');
+        banner.classList.remove('hidden');
+      }
+    }
+
+    // ================= 3. NAVIGATION =================
+    function switchView(view) {
+      currentView = view;
+      document.getElementById('homeView').classList.toggle('hidden', view !== 'home');
+      document.getElementById('syllabusView').classList.toggle('hidden', view !== 'syllabus');
+      document.getElementById('chatView').classList.toggle('hidden', view !== 'chat');
+      document.getElementById('impVaultView').classList.toggle('hidden', view !== 'vault');
+      document.getElementById('backBtn').classList.toggle('hidden', view === 'home');
+    }
+
+    function goHome() { switchView('home'); }
+    function goBack() {
+      if (currentView === 'chat') switchView('syllabus');
+      else switchView('home');
+    }
+
+    function selectSubject(subject) {
+      selectedSubject = subject;
+      currentSocialFilter = 'All';
+      document.getElementById('subjectTitle').textContent = `${subject} — Syllabus`;
+      document.getElementById('socialBranchTabs').classList.toggle('hidden', subject !== 'Social');
+      renderLessonList();
+      switchView('syllabus');
+    }
+
+    function filterSocialBranch(branch) {
+      currentSocialFilter = branch;
+      document.querySelectorAll('.branch-pill').forEach(btn => {
+        const active = btn.textContent === branch;
+        btn.className = active
+          ? "branch-pill px-3 py-1 rounded-full text-xs font-medium bg-white text-black"
+          : "branch-pill px-3 py-1 rounded-full text-xs font-medium bg-[#2f2f2f] text-gray-300";
+      });
+      renderLessonList();
+    }
+
+    function renderLessonList() {
+      const container = document.getElementById('lessonList');
+      container.innerHTML = '';
+      const lessons = SYLLABUS[selectedSubject].filter(l =>
+        selectedSubject !== 'Social' || currentSocialFilter === 'All' || l.branch === currentSocialFilter
+      );
+
+      lessons.forEach(item => {
+        const btn = document.createElement('button');
+        btn.className = "w-full text-left p-4 rounded-xl bg-[#2a2a2a] hover:bg-[#333333] border border-[#383838] flex items-center justify-between gap-3 transition";
+        btn.innerHTML = `
+          <div>
+            <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-[#383838] text-gray-300 font-semibold">${item.branch}</span>
+            <div class="text-sm font-medium text-white mt-1.5">${item.title}</div>
+          </div>
+          <span class="text-gray-400 text-sm">→</span>
+        `;
+        btn.onclick = () => startLessonChat(item.title);
+        container.appendChild(btn);
+      });
+    }
+
+    // ================= 4. GROQ API ENGINE (WITH AUTO-FALLBACK) =================
+    async function callGroqAPI(messages, jsonMode = false) {
+      const apiKey = (localStorage.getItem('groq_api_key') || '').trim();
+      if (!apiKey) {
+        openApiModal();
+        throw new Error("Groq API Key missing! Top right Settings (⚙️) lo key enter chey mawa.");
+      }
+
+      const models = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile"];
+      let lastError = "";
+
+      for (const model of models) {
+        try {
+          const payload = {
+            model: model,
+            messages: messages,
+            temperature: 0.6,
+            max_tokens: 4096
+          };
+          if (jsonMode) payload.response_format = { type: "json_object" };
+
+          const res = await fetch("https://groq.com", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${apiKey}`
+            },
+            body: JSON.stringify(payload)
+          });
+
+          const data = await res.json();
+          if (!res.ok) {
+            lastError = data?.error?.message || `HTTP ${res.status}`;
+            continue;
+          }
+
+          const content = data?.choices?.[0]?.message?.content;
+          if (content && content.trim().length > 0) return content.trim();
+          lastError = "Empty response";
+        } catch (err) {
+          lastError = err.message;
+        }
+      }
+      throw new Error(lastError || "AI response generate avvaledhu.");
+    }
+
+    // ================= 5. CHATGPT TUTOR LOGIC =================
+    const SYSTEM_PROMPT = `You are Jarvis AI, an ultra-friendly, super-smart 10th Class AP SCERT (2026-27 English Textbook) tutor.
+Language Style: Natural Tenglish (Telugu + English mix written in English script, keeping official textbook scientific/maths/social terms in English).
+Teaching Rules:
+1. Start from absolute beginner level so any 10th student understands easily.
+2. Whenever a student says they didn't understand ("ardham kaledhu"), immediately explain using a relatable real-life analogy (cricket, cinema, mobile phones, daily home examples).
+3. Use clean bullet points and bold keywords.
+4. Once all topics of the lesson are covered, politely ask the student's permission to start the 5-question quiz.`;
+
+    async function startLessonChat(lessonTitle) {
+      selectedLesson = lessonTitle;
+      document.getElementById('activeLessonBadge').textContent = `${selectedSubject} • ${lessonTitle}`;
+      document.getElementById('messagesInner').innerHTML = '';
+      switchView('chat');
+
+      chatHistory = [
+        { role: "system", content: SYSTEM_PROMPT },
+        {
+          role: "user",
+          content: `Start lesson: "${lessonTitle}" (${selectedSubject}, AP Class 10 English Textbook).
+First, give a crisp, friendly summary of this lesson in Tenglish (Telugu + English mix).
+Right below the summary, list all the main topics in this textbook lesson as a numbered list.
+Finally, ask me which topic I didn't understand so you can explain it from beginner level.`
+        }
+      ];
+
+      await generateAndRenderAI();
+    }
+
+    function appendUserBubble(text) {
+      const inner = document.getElementById('messagesInner');
+      const div = document.createElement('div');
+      div.className = "flex justify-end";
+      div.innerHTML = `<div class="max-w-[82%] px-4 py-2.5 rounded-3xl bg-[#2f2f2f] text-white text-sm leading-relaxed whitespace-pre-wrap">${escapeHtml(text)}</div>`;
+      inner.appendChild(div);
+      scrollToBottom();
+    }
+
+    function appendTypingIndicator() {
+      const inner = document.getElementById('messagesInner');
+      const div = document.createElement('div');
+      div.id = "typingIndicator";
+      div.className = "flex items-start gap-3";
+      div.innerHTML = `
+        <div class="w-7 h-7 rounded-full bg-white text-black flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">J</div>
+        <div class="px-3 py-2 text-gray-400 text-sm flex items-center gap-1">
+          <span class="typing-dot">●</span><span class="typing-dot">●</span><span class="typing-dot">●</span>
+        </div>
+      `;
+      inner.appendChild(div);
+      scrollToBottom();
+    }
+
+    function removeTypingIndicator() {
+      const el = document.getElementById('typingIndicator');
+      if (el) el.remove();
+    }
+
+    function appendAIBubble(markdownText) {
+      const inner = document.getElementById('messagesInner');
+      const div = document.createElement('div');
+      div.className = "flex items-start gap-3";
+      div.innerHTML = `
+        <div class="w-7 h-7 rounded-full bg-white text-black flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">J</div>
+        <div class="flex-1 min-w-0 text-sm text-[#ececec] prose">${marked.parse(markdownText)}</div>
+      `;
+      inner.appendChild(div);
+      scrollToBottom();
+    }
+
+    async function generateAndRenderAI() {
+      if (isGenerating) return;
+      isGenerating = true;
+      document.getElementById('sendBtn').disabled = true;
+      appendTypingIndicator();
+
+      try {
+        const reply = await callGroqAPI(chatHistory, false);
+        removeTypingIndicator();
+        chatHistory.push({ role: "assistant", content: reply });
+        appendAIBubble(reply);
+      } catch (err) {
+        removeTypingIndicator();
+        appendAIBubble(`⚠️ **Error:** ${err.message}`);
+      } finally {
+        isGenerating = false;
+        document.getElementById('sendBtn').disabled = false;
+      }
+    }
+
+    function handleUserSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('userInput');
+      const text = input.value.trim();
+      if (!text || isGenerating) return;
+      input.value = '';
+      appendUserBubble(text);
+      chatHistory.push({ role: "user", content: text });
+      generateAndRenderAI();
+    }
+
+    function sendQuickPrompt(text) {
+      if (isGenerating) return;
+      appendUserBubble(text);
+      chatHistory.push({ role: "user", content: text });
+      generateAndRenderAI();
+    }
+        // ================= 6. 5-QUESTION QUIZ (COINS ON EVERY ATTEMPT) =================
+    async function triggerQuiz() {
+      if (isGenerating) return;
+      appendUserBubble("🎯 Lesson complete! Naaku 5-question quiz start chey.");
+      isGenerating = true;
+      appendTypingIndicator();
+
+      const quizPrompt = `Generate a 5-question multiple-choice quiz for AP Class 10 lesson: "${selectedLesson}" (${selectedSubject}).
+STRICT DIFFICULTY ORDER:
+- Q1: Easy
+- Q2: Easy
+- Q3: Medium
+- Q4: Medium
+- Q5: Very Very Very Hard (HOTS / deep conceptual brain-twister)
+
+Return ONLY valid JSON:
+{
+  "questions": [
+    {
+      "difficulty": "Easy",
+      "question": "Question text?",
+      "options": ["Option A", "Option B", "Option C", "Option D"],
+      "answerIndex": 0,
+      "explanation": "Short Tenglish explanation"
+    }
+  ]
+}`;
+
+      try {
+        const raw = await callGroqAPI([
+          { role: "system", content: "Output strict JSON only. No markdown backticks." },
+          { role: "user", content: quizPrompt }
+        ], true);
+
+        const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
+        removeTypingIndicator();
+        renderQuizCard(parsed.questions);
+      } catch (err) {
+        removeTypingIndicator();
+        appendAIBubble(`⚠️ Quiz generate cheyadam lo issue vachindi: ${err.message}. Malli try chey mawa!`);
+      } finally {
+        isGenerating = false;
+      }
+    }
+
+    function renderQuizCard(questions) {
+      const inner = document.getElementById('messagesInner');
+      const quizId = Date.now();
+      const wrapper = document.createElement('div');
+      wrapper.className = "flex items-start gap-3";
+
+      let html = `
+        <div class="w-7 h-7 rounded-full bg-white text-black flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">J</div>
+        <div class="flex-1 bg-[#2a2a2a] border border-[#3d3d3d] rounded-2xl p-4 space-y-5">
+          <div class="flex items-center justify-between border-b border-[#3a3a3a] pb-2.5">
+            <span class="font-semibold text-sm text-white">🎯 Lesson Quiz (5 Questions)</span>
+            <span class="text-xs text-amber-400 font-semibold">+10 🪙 / right answer</span>
+          </div>
+      `;
+
+      questions.forEach((q, qIdx) => {
+        const badgeColor = qIdx < 2 ? 'text-emerald-400 bg-emerald-500/10' : (qIdx < 4 ? 'text-amber-400 bg-amber-500/10' : 'text-rose-400 bg-rose-500/10');
+        html += `
+          <div class="space-y-2">
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded ${badgeColor}">${q.difficulty}</span>
+              <span class="text-xs text-gray-400">Q${qIdx + 1} of 5</span>
+            </div>
+            <p class="text-sm font-medium text-white">${escapeHtml(q.question)}</p>
+            <div class="grid grid-cols-1 gap-2 pt-1">
+              ${q.options.map((opt, oIdx) => `
+                <button onclick="handleQuizAnswer('${quizId}-${qIdx}', ${oIdx}, ${q.answerIndex}, '${escapeAttr(q.explanation)}')"
+                  class="qopt-${quizId}-${qIdx} text-left text-xs px-3.5 py-2.5 rounded-xl bg-[#1f1f1f] hover:bg-[#343434] border border-[#3a3a3a] text-gray-200 transition">
+                  <strong class="mr-1.5 text-gray-400">${['A','B','C','D'][oIdx]}.</strong> ${escapeHtml(opt)}
+                </button>
+              `).join('')}
+            </div>
+            <div id="qexp-${quizId}-${qIdx}" class="hidden text-xs p-2.5 rounded-xl bg-[#1a1a1a] text-gray-300 border border-[#333]"></div>
+          </div>
+        `;
+      });
+
+      html += `</div>`;
+      wrapper.innerHTML = html;
+      inner.appendChild(wrapper);
+      scrollToBottom();
+    }
+
+    function handleQuizAnswer(groupKey, chosenIdx, correctIdx, explanation) {
+      const buttons = document.querySelectorAll(`.qopt-${groupKey}`);
+      if (buttons[0].disabled) return;
+
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === correctIdx) {
+          btn.classList.remove('bg-[#1f1f1f]', 'border-[#3a3a3a]');
+          btn.classList.add('bg-emerald-600/25', 'border-emerald-500', 'text-emerald-200');
+        } else if (idx === chosenIdx) {
+          btn.classList.remove('bg-[#1f1f1f]', 'border-[#3a3a3a]');
+          btn.classList.add('bg-rose-600/25', 'border-rose-500', 'text-rose-200');
+        }
+      });
+
+      const expBox = document.getElementById(`qexp-${groupKey}`);
+      expBox.classList.remove('hidden');
+
+      if (chosenIdx === correctIdx) {
+        addQuizCoins(10);
+        expBox.innerHTML = `<span class="text-emerald-400 font-semibold">✅ Correct! (+10 🪙)</span> — ${explanation}`;
+      } else {
+        expBox.innerHTML = `<span class="text-rose-400 font-semibold">❌ Wrong!</span> — ${explanation}`;
+      }
+    }
+        // ================= 7. DAILY LANGUAGE STREAK & MARCH 16 LOGIC =================
+    async function openStreakModal() {
+      refreshAllUI();
+      document.getElementById('streakModal').classList.remove('hidden');
+      const sData = getStreakData();
+      const qArea = document.getElementById('dailyQuestionArea');
+
+      if (sData.lastDate === getTodayStr()) {
+        document.getElementById('dailyLangTag').textContent = "Completed ✅";
+        qArea.innerHTML = `
+          <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">
+            🎉 Super mawa! Eeroju daily language challenge complete chesav (+1 🔥 & +2 💎). Repu malli ra!
+          </div>
+        `;
+        return;
+      }
+
+      const langs = ["Telugu", "English", "Hindi"];
+      const randomLang = langs[new Date().getDate() % 3];
+      document.getElementById('dailyLangTag').textContent = `${randomLang} (10th SSC)`;
+      qArea.innerHTML = `<div class="text-gray-400">Generating today's ${randomLang} question...</div>`;
+
+      try {
+        const raw = await callGroqAPI([
+          { role: "system", content: "Output strict JSON only." },
+          {
+            role: "user",
+            content: `Create 1 interesting AP Class 10 ${randomLang} subject multiple-choice question (grammar, vocabulary, or textbook concept).
+Return ONLY valid JSON:
+{
+  "language": "${randomLang}",
+  "question": "Question text here",
+  "options": ["Option A", "Option B", "Option C", "Option D"],
+  "answerIndex": 0
+}`
+          }
+        ], true);
+
+        currentDailyQ = JSON.parse(raw.replace(/```json|```/g, '').trim());
+        qArea.innerHTML = `
+          <p class="text-white font-medium mb-2.5">${escapeHtml(currentDailyQ.question)}</p>
+          <div class="space-y-1.5">
+            ${currentDailyQ.options.map((opt, idx) => `
+              <button onclick="submitDailyAnswer(${idx})"
+                class="daily-opt w-full text-left px-3 py-2 rounded-lg bg-[#2a2a2a] hover:bg-[#353535] border border-[#3e3e3e] text-gray-200 transition">
+                <strong>${['A','B','C','D'][idx]}.</strong> ${escapeHtml(opt)}
+              </button>
+            `).join('')}
+          </div>
+          <div id="dailyFeedback" class="mt-2.5"></div>
+        `;
+      } catch (err) {
+        qArea.innerHTML = `<div class="text-rose-400">⚠️ ${err.message}</div>`;
+      }
+    }
+
+    function submitDailyAnswer(chosenIdx) {
+      if (!currentDailyQ) return;
+      const buttons = document.querySelectorAll('.daily-opt');
+      buttons.forEach((b, i) => {
+        b.disabled = true;
+        if (i === currentDailyQ.answerIndex) b.classList.add('border-emerald-500', 'bg-emerald-500/20');
+      });
+
+      const sData = getStreakData();
+      const today = getTodayStr();
+      const yesterday = getYesterdayStr();
+
+      sData.streak = (sData.lastDate === yesterday) ? (sData.streak + 1) : 1;
+      sData.lastDate = today;
+      sData.gems = Math.min(250, sData.gems + 2);
+
+      let bonusMsg = "";
+      if (today === "2027-03-16" && sData.streak >= 90) {
+        sData.gems = 250;
+        sData.legendUnlocked = true;
+        bonusMsg = `<br><strong class="text-amber-300">👑 MARCH 16 GRAND BONUS: +60 💎 & "🔥 Unbroken Legend" Title Unlocked!</strong>`;
+      }
+
+      saveStreakData(sData);
+
+      const isRight = chosenIdx === currentDailyQ.answerIndex;
+      document.getElementById('dailyFeedback').innerHTML = `
+        <div class="p-2.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">
+          ${isRight ? '✅ Correct!' : '💡 Good attempt!'} Daily activity complete: <strong>+1 🔥 Streak</strong> & <strong>+2 💎 Gems</strong> added!${bonusMsg}
+        </div>
+      `;
+    }
+
+    function closeStreakModal() { document.getElementById('streakModal').classList.add('hidden'); }
+
+    // ================= 8. 2M & 4M IMPORTANT QUESTIONS VAULT =================
+    function openImpVault() {
+      closeStreakModal();
+      populateVaultLessons();
+      document.getElementById('vaultOutput').classList.add('hidden');
+      switchView('vault');
+    }
+
+    function populateVaultLessons() {
+      const subj = document.getElementById('vaultSubjectSelect').value;
+      const lessonSelect = document.getElementById('vaultLessonSelect');
+      lessonSelect.innerHTML = SYLLABUS[subj].map(l => `<option value="${escapeAttr(l.title)}">${escapeHtml(l.title)}</option>`).join('');
+    }
+
+    async function generateImpQuestions() {
+      const subj = document.getElementById('vaultSubjectSelect').value;
+      const lesson = document.getElementById('vaultLessonSelect').value;
+      const outBox = document.getElementById('vaultOutput');
+      const btn = document.getElementById('vaultGenBtn');
+
+      btn.disabled = true;
+      btn.textContent = "Generating 2M & 4M Questions...";
+      outBox.classList.remove('hidden');
+      outBox.innerHTML = `<p class="text-gray-400">Jarvis AI AP SSC Public Exam 2M & 4M important questions prepare chesthundi...</p>`;
+
+      try {
+        const reply = await callGroqAPI([
+          { role: "system", content: "You are an AP SSC 10th Class Board Exam Expert. Write answers in clean, exam-ready English with simple Tenglish tips where helpful." },
+          {
+            role: "user",
+            content: `For AP Class 10 ${subj} — Lesson: "${lesson}", provide:
+1. Top 5 Most Important **2-Mark Questions** with crisp exam-ready answers.
+2. Top 4 Most Important **4-Mark Questions** with clear point-wise exam-ready answers.
+Format neatly with Markdown headings and bold text.`
+          }
+        ], false);
+
+        outBox.innerHTML = marked.parse(reply);
+      } catch (err) {
+        outBox.innerHTML = `<p class="text-rose-400">⚠️ Error: ${err.message}</p>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✨ Generate 2M & 4M Important Questions";
+      }
+    }
+
+    // ================= 9. MODALS & HELPERS =================
+    function openApiModal() {
+      document.getElementById('apiKeyInput').value = localStorage.getItem('groq_api_key') || '';
+      document.getElementById('apiModal').classList.remove('hidden');
+    }
+    function closeApiModal() { document.getElementById('apiModal').classList.add('hidden'); }
+    function saveApiKey() {
+      localStorage.setItem('groq_api_key', document.getElementById('apiKeyInput').value.trim());
+      checkApiKeyUI();
+      closeApiModal();
+    }
+
+    function openRankModal() {
+      refreshAllUI();
+      const qCoins = getQuizCoins();
+      document.getElementById('rankLadder').innerHTML = RANKS.map(r => {
+        const unlocked = qCoins >= r.coins;
+        return `
+          <div class="flex items-center justify-between p-2.5 rounded-xl border ${unlocked ? 'bg-amber-500/10 border-amber-500/40 text-white' : 'bg-[#1f1f1f] border-[#333] text-gray-400'}">
+            <span class="font-medium">${r.icon} ${r.title}</span>
+            <span class="font-semibold">${r.coins} 🪙 ${unlocked ? '✅' : '🔒'}</span>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('rankModal').classList.remove('hidden');
+    }
+    function closeRankModal() { document.getElementById('rankModal').classList.add('hidden'); }
+
+    function scrollToBottom() {
+      const box = document.getElementById('chatMessages');
+      box.scrollTop = box.scrollHeight;
+    }
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = String(str);
+      return div.innerHTML;
+    }
+    function escapeAttr(str) {
+      return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    // Init App
+    refreshAllUI();
+    checkApiKeyUI();
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
+
+    
