@@ -1,0 +1,15 @@
+{
+  "name": "Jarvis AI — AP 10th Class Tutor",
+  "short_name": "Jarvis AI",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#212121",
+  "theme_color": "#212121",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
