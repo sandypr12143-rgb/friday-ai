@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -7,195 +7,243 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#000000" />
   <link rel="icon" href="icon.png" />
-  <script src="https://tailwindcss.com"></script>
-  <script src="https://jsdelivr.net"></script>
   <style>
-    @import url('https://googleapis.com');
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #000000;
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: #000000;
       color: #ffffff;
-      overscroll-behavior-y: none;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
     }
-    ::-webkit-scrollbar { width: 4px; height: 4px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #262626; border-radius: 9999px; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    body { display: flex; flex-direction: column; }
+    button, input, select { font-family: inherit; color: inherit; background: none; border: none; outline: none; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
 
-    /* Dark Pill Cards & Glow Effects matching mockups */
-    .vision-card {
-      background-color: #161616;
-      border: 1px solid #262626;
-      transition: all 0.2s ease;
+    /* Top Header */
+    .topbar {
+      height: 56px; padding: 0 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid #1c1c1c; background: #000; flex-shrink: 0;
     }
-    .vision-card:hover {
-      background-color: #1f1f1f;
-      border-color: #363636;
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .topbar-title { font-size: 17px; font-weight: 600; letter-spacing: -0.2px; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 999px;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; transition: 0.2s;
     }
-    .gold-glow-pill {
+    .icon-btn:hover { background: #1a1a1a; }
+    .aura-gold { background: radial-gradient(circle, rgba(234,179,8,0.35) 0%, transparent 72%); border: 1px solid rgba(234,179,8,0.5); }
+    .aura-fire { background: radial-gradient(circle, rgba(249,115,22,0.38) 0%, transparent 72%); border: 1px solid rgba(249,115,22,0.55); }
+    .streak-badge {
+      position: absolute; top: -2px; right: -2px;
+      min-width: 16px; height: 16px; padding: 0 4px;
+      border-radius: 999px; background: #f97316;
+      font-size: 10px; font-weight: 700; color: #fff;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Breadcrumb */
+    .breadcrumb {
+      padding: 8px 16px; font-size: 12px; color: #9ca3af;
+      display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+    }
+
+    /* Main Scroll Containers */
+    .view-scroll { flex: 1; overflow-y: auto; padding: 16px 20px; }
+    .home-center {
+      flex: 1; overflow-y: auto; padding: 16px 20px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .container-sm { width: 100%; max-width: 420px; margin: 0 auto; }
+    .container-md { width: 100%; max-width: 520px; margin: 0 auto; }
+
+    /* Cards & Pills */
+    .vcard {
+      background: #161616; border: 1px solid #262626;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .vcard:hover { background: #1f1f1f; border-color: #383838; }
+    .subject-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; }
+    .pill-btn {
+      height: 48px; padding: 0 16px; border-radius: 999px;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      font-size: 14px; font-weight: 500; color: #f3f4f6;
+    }
+    .lesson-pill {
+      width: 100%; min-height: 50px; padding: 12px 18px; border-radius: 999px;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      font-size: 15px; font-weight: 500; color: #f3f4f6; margin-bottom: 11px; text-align: center;
+    }
+    .quiz-opt {
+      width: 100%; padding: 16px 18px; border-radius: 18px;
+      text-align: left; font-size: 15px; font-weight: 500; color: #fff; margin-bottom: 12px;
+    }
+    .gold-pill {
+      width: 100%; padding: 14px; border-radius: 18px;
+      text-align: center; font-size: 18px; font-weight: 700; color: #fcd34d;
       background: linear-gradient(180deg, #1d1810 0%, #14110b 100%);
       border: 1.5px solid #d49b35;
-      box-shadow: 0 0 22px rgba(212, 155, 53, 0.35), inset 0 0 12px rgba(212, 155, 53, 0.15);
+      box-shadow: 0 0 22px rgba(212,155,53,0.35);
     }
-    .icon-aura-gold {
-      background: radial-gradient(circle, rgba(234,179,8,0.32) 0%, rgba(0,0,0,0) 72%);
-      border: 1px solid rgba(234,179,8,0.45);
-    }
-    .icon-aura-fire {
-      background: radial-gradient(circle, rgba(249,115,22,0.35) 0%, rgba(0,0,0,0) 72%);
-      border: 1px solid rgba(249,115,22,0.5);
-    }
-    .trophy-glow { filter: drop-shadow(0 0 28px rgba(250, 204, 21, 0.45)); }
-    .flame-glow { filter: drop-shadow(0 0 24px rgba(249, 115, 22, 0.55)); }
 
-    /* Clean Prose Styling */
-    .prose p { margin-bottom: 0.85rem; line-height: 1.65; color: #e5e5e5; }
-    .prose ul, .prose ol { margin-left: 1.25rem; margin-bottom: 0.85rem; color: #f5f5f5; }
-    .prose ul { list-style-type: disc; }
-    .prose ol { list-style-type: decimal; }
-    .prose li { margin-bottom: 0.4rem; }
-    .prose strong { color: #ffffff; font-weight: 600; }
-    .prose h3 { font-size: 1.15rem; font-weight: 700; color: #fff; margin-top: 1rem; margin-bottom: 0.4rem; }
+    /* Typography & Chat */
+    .h1-home { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+    .sub-home { font-size: 14px; color: #9ca3af; margin-top: 6px; }
+    .h2-center { font-size: 28px; font-weight: 700; text-align: center; margin-bottom: 18px; }
+    .ai-msg { font-size: 15px; line-height: 1.65; color: #eaeaea; margin-bottom: 18px; }
+    .ai-msg h3 { font-size: 20px; font-weight: 700; color: #fff; margin: 14px 0 8px; }
+    .ai-msg ul { padding-left: 20px; margin: 8px 0 14px; }
+    .ai-msg li { margin-bottom: 6px; }
+    .ai-msg p { margin-bottom: 12px; }
+    .user-bubble-wrap { display: flex; justify-content: flex-end; margin-bottom: 16px; }
+    .user-bubble {
+      max-width: 84%; padding: 11px 16px; border-radius: 20px;
+      background: #181818; border: 1px solid #2a2a2a; font-size: 14px; line-height: 1.5;
+    }
 
-    .typing-dot { animation: blink 1.4s infinite both; }
-    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
-    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
-    @keyframes blink { 0%, 80%, 100% { opacity: 0.2; } 40% { opacity: 1; } }
+    /* Calendar Grid */
+    .cal-head, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
+    .cal-head { font-size: 12px; color: #9ca3af; margin-bottom: 8px; }
+    .cal-cell {
+      height: 38px; border-radius: 10px; background: #161616; border: 1px solid #222;
+      display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600;
+    }
+    .cal-today { background: rgba(249,115,22,0.28); border-color: #fb923c; box-shadow: 0 0 12px rgba(249,115,22,0.4); }
+
+    /* Bottom Floating Input */
+    .bottom-bar { padding: 8px 16px 16px; background: #000; flex-shrink: 0; }
+    .input-box {
+      max-width: 480px; margin: 0 auto; border-radius: 26px;
+      background: #181818; border: 1px solid #282828; padding: 12px 16px;
+    }
+    .input-box input { width: 100%; font-size: 14px; color: #fff; margin-bottom: 10px; }
+    .input-box input::placeholder { color: #6b7280; }
+    .input-actions { display: flex; align-items: center; justify-content: space-between; }
+    .action-icons { display: flex; align-items: center; gap: 14px; color: #9ca3af; font-size: 15px; }
+    .send-circle {
+      width: 32px; height: 32px; border-radius: 999px; background: #fff; color: #000;
+      display: flex; align-items: center; justify-content: center; font-weight: 700;
+    }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 50;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-card {
+      width: 100%; max-width: 360px; background: #161616; border: 1px solid #2c2c2c;
+      border-radius: 24px; padding: 22px;
+    }
   </style>
 </head>
-<body class="h-screen flex flex-col overflow-hidden bg-black text-white">
+<body>
 
-  <!-- TOP HEADER (Exact Match: ☰ Vision | 🏆 📝 🔥) -->
-  <header class="h-14 px-4 flex items-center justify-between border-b border-[#1c1c1c] bg-black shrink-0 z-30">
-    <div class="flex items-center gap-3">
-      <button onclick="openMenuModal()" class="p-1.5 rounded-lg hover:bg-[#1a1a1a] text-gray-200 transition" title="Menu & Settings">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
-        </svg>
-      </button>
-      <span onclick="goHome()" class="font-semibold text-[17px] tracking-tight text-white cursor-pointer">Vision</span>
+  <!-- TOP HEADER -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button onclick="openMenuModal()" style="font-size:19px;padding:4px;">☰</button>
+      <span onclick="goHome()" class="topbar-title" style="cursor:pointer;">Vision</span>
     </div>
-
-    <div class="flex items-center gap-2">
-      <!-- Trophy Button -->
-      <button id="navTrophyBtn" onclick="openRankView()" class="w-9 h-9 rounded-full flex items-center justify-center hover:bg-[#1a1a1a] transition relative" title="Achievements & Ranks">
-        <span class="text-base">🏆</span>
-      </button>
-
-      <!-- New Chat / Home Reset Button -->
-      <button onclick="goHome()" class="w-9 h-9 rounded-full flex items-center justify-center hover:bg-[#1a1a1a] text-gray-300 transition" title="New Session">
-        <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-        </svg>
-      </button>
-
-      <!-- Flame Streak Button with Badge -->
-      <button id="navStreakBtn" onclick="openStreakView()" class="w-9 h-9 rounded-full flex items-center justify-center hover:bg-[#1a1a1a] transition relative" title="Daily Streak & Gems">
-        <span class="text-base">🔥</span>
-        <span id="navStreakBadge" class="hidden -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-orange-500 text-[10px] font-bold text-white flex items-center justify-center absolute">0</span>
+    <div class="topbar-right">
+      <button id="navTrophyBtn" onclick="openRankView()" class="icon-btn" title="Achievements">🏆</button>
+      <button onclick="goHome()" class="icon-btn" title="Home">📝</button>
+      <button id="navStreakBtn" onclick="openStreakView()" class="icon-btn" title="Streak">
+        <span>🔥</span>
+        <span id="navStreakBadge" class="streak-badge hidden">0</span>
       </button>
     </div>
   </header>
 
-  <!-- BREADCRUMB BAR (Subject Name > Lesson Name) -->
-  <div id="breadcrumbBar" class="hidden px-4 py-2 text-xs text-gray-400 bg-black shrink-0 flex items-center justify-between">
-    <span id="breadcrumbText" class="truncate">Subject Name > Lesson Name</span>
-    <button onclick="goBack()" class="text-gray-400 hover:text-white ml-2 shrink-0">← Back</button>
+  <!-- BREADCRUMB -->
+  <div id="breadcrumbBar" class="breadcrumb hidden">
+    <span id="breadcrumbText">Subject > Lesson</span>
+    <button onclick="goBack()" style="color:#9ca3af;">← Back</button>
   </div>
-    <!-- VIEW 1: HOME SCREEN (Exact Match: 👋 Hello, Student + 4 Pill Cards) -->
-  <main id="homeView" class="flex-1 overflow-y-auto flex flex-col items-center justify-center px-5 pb-4">
-    <div class="max-w-sm w-full text-center space-y-6">
-      <div class="space-y-1.5">
-        <h1 class="text-3xl font-bold tracking-tight text-white flex items-center justify-center gap-2">
-          <span>👋</span> <span id="greetingTitle">Hello, Student</span>
-        </h1>
-        <p class="text-sm text-gray-400">How can i assist you today?</p>
-      </div>
+    <!-- VIEW 1: HOME SCREEN -->
+  <main id="homeView" class="home-center">
+    <div class="container-sm" style="text-align:center;">
+      <h1 class="h1-home">👋 Hello, Student</h1>
+      <p class="sub-home">How can i assist you today?</p>
 
-      <!-- 2x2 Pill Grid matching Mockup 1 -->
-      <div class="grid grid-cols-2 gap-3 pt-1">
-        <button onclick="selectSubject('Social')" class="vision-card h-12 px-4 rounded-full flex items-center justify-center gap-2.5 text-sm font-medium text-gray-100">
+      <div class="subject-grid">
+        <button onclick="selectSubject('Social')" class="vcard pill-btn">
           <span>🎉</span><span>Social</span>
         </button>
-
-        <button onclick="selectSubject('Biology')" class="vision-card h-12 px-4 rounded-full flex items-center justify-center gap-2.5 text-sm font-medium text-gray-100">
+        <button onclick="selectSubject('Biology')" class="vcard pill-btn">
           <span>🖼️</span><span>Biology</span>
         </button>
-
-        <button onclick="selectSubject('Physics')" class="vision-card h-12 px-4 rounded-full flex items-center justify-center gap-2.5 text-sm font-medium text-gray-100">
+        <button onclick="selectSubject('Physics')" class="vcard pill-btn">
           <span>⚖️</span><span>Physics</span>
         </button>
-
-        <button onclick="selectSubject('Maths')" class="vision-card h-12 px-4 rounded-full flex items-center justify-center gap-2.5 text-sm font-medium text-gray-100">
-          <span class="font-mono text-xs text-gray-300">&lt;/&gt;</span><span>Maths</span>
+        <button onclick="selectSubject('Maths')" class="vcard pill-btn">
+          <span style="font-family:monospace;font-size:12px;">&lt;/&gt;</span><span>Maths</span>
         </button>
       </div>
 
-      <div id="apiWarningBanner" onclick="openMenuModal()" class="hidden cursor-pointer p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs">
+      <div id="apiWarningBanner" onclick="openMenuModal()" class="hidden"
+        style="margin-top:18px;padding:12px;border-radius:16px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);color:#fcd34d;font-size:12px;cursor:pointer;">
         ⚠️ Groq API Key set cheyaledhu. Tap here or ☰ Menu to add key!
       </div>
     </div>
   </main>
 
-  <!-- VIEW 2: SYLLABUS / LESSONS LIST (Exact Match: Centered Subject Heading + Stacked Pill Buttons) -->
-  <section id="syllabusView" class="hidden flex-1 overflow-y-auto px-5 py-6">
-    <div class="max-w-md mx-auto space-y-5 pb-6">
-      <h2 id="subjectTitle" class="text-3xl font-bold text-center text-white tracking-tight">Subject Name</h2>
+  <!-- VIEW 2: SYLLABUS / LESSONS LIST -->
+  <section id="syllabusView" class="view-scroll hidden">
+    <div class="container-sm">
+      <h2 id="subjectTitle" class="h2-center">Subject</h2>
 
-      <!-- Social Branch Pills (Only for Social) -->
-      <div id="socialBranchTabs" class="hidden flex justify-center gap-1.5 flex-wrap">
-        <button onclick="filterSocialBranch('All')" class="branch-pill px-3 py-1 rounded-full text-xs font-medium bg-white text-black">All</button>
-        <button onclick="filterSocialBranch('History')" class="branch-pill px-3 py-1 rounded-full text-xs font-medium vision-card text-gray-300">History</button>
-        <button onclick="filterSocialBranch('Geography')" class="branch-pill px-3 py-1 rounded-full text-xs font-medium vision-card text-gray-300">Geography</button>
-        <button onclick="filterSocialBranch('Civics')" class="branch-pill px-3 py-1 rounded-full text-xs font-medium vision-card text-gray-300">Civics</button>
-        <button onclick="filterSocialBranch('Economics')" class="branch-pill px-3 py-1 rounded-full text-xs font-medium vision-card text-gray-300">Economics</button>
+      <div id="socialBranchTabs" class="hidden" style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:16px;">
+        <button onclick="filterSocialBranch('All')" class="branch-pill" style="padding:5px 12px;border-radius:999px;font-size:12px;background:#fff;color:#000;font-weight:600;">All</button>
+        <button onclick="filterSocialBranch('History')" class="branch-pill vcard" style="padding:5px 12px;border-radius:999px;font-size:12px;">History</button>
+        <button onclick="filterSocialBranch('Geography')" class="branch-pill vcard" style="padding:5px 12px;border-radius:999px;font-size:12px;">Geography</button>
+        <button onclick="filterSocialBranch('Civics')" class="branch-pill vcard" style="padding:5px 12px;border-radius:999px;font-size:12px;">Civics</button>
+        <button onclick="filterSocialBranch('Economics')" class="branch-pill vcard" style="padding:5px 12px;border-radius:999px;font-size:12px;">Economics</button>
       </div>
 
-      <div id="lessonList" class="space-y-3"></div>
+      <div id="lessonList"></div>
     </div>
   </section>
 
-  <!-- VIEW 3: LESSON SUMMARY & CHAT SCREEN (Exact Match: Mockups 3 & 4) -->
-  <section id="chatView" class="hidden flex-1 overflow-y-auto px-5 py-4">
-    <div class="max-w-lg mx-auto space-y-5 pb-6" id="messagesInner"></div>
+  <!-- VIEW 3: LESSON SUMMARY & CHAT SCREEN -->
+  <section id="chatView" class="view-scroll hidden">
+    <div class="container-md" id="messagesInner"></div>
   </section>
-    <!-- VIEW 4: ONE-QUESTION-AT-A-TIME QUIZ SCREEN -->
-  <section id="quizView" class="hidden flex-1 overflow-y-auto px-5 py-4">
-    <div class="max-w-lg mx-auto space-y-5 pb-6">
-      <div class="space-y-2">
-        <h2 class="text-4xl font-bold tracking-tight text-white">Quiz</h2>
-        <p id="quizQuestionText" class="text-[17px] font-medium text-gray-100 leading-snug">
-          Question 1: Loading question...
-        </p>
-        <div class="flex items-center justify-between pt-1">
-          <span id="quizDiffBadge" class="text-xs px-2.5 py-0.5 rounded-full vision-card text-gray-300">Easy</span>
-          <span class="text-sm font-semibold text-amber-400 flex items-center gap-1">🪙 10 coins</span>
-        </div>
+    <!-- VIEW 4: ONE-QUESTION QUIZ SCREEN -->
+  <section id="quizView" class="view-scroll hidden">
+    <div class="container-md">
+      <h2 style="font-size:34px;font-weight:700;margin-bottom:8px;">Quiz</h2>
+      <p id="quizQuestionText" style="font-size:17px;font-weight:500;line-height:1.45;color:#f3f4f6;">
+        Question 1: Loading...
+      </p>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:10px 0 18px;">
+        <span id="quizDiffBadge" class="vcard" style="font-size:12px;padding:4px 10px;border-radius:999px;color:#d1d5db;">Easy</span>
+        <span style="font-size:14px;font-weight:600;color:#fbbf24;">🪙 10 coins</span>
       </div>
 
-      <div id="quizOptionsContainer" class="space-y-3 pt-1"></div>
-      <div id="quizFeedbackBox" class="hidden p-4 rounded-2xl vision-card text-sm text-gray-200 space-y-3"></div>
+      <div id="quizOptionsContainer"></div>
+      <div id="quizFeedbackBox" class="vcard hidden" style="padding:16px;border-radius:18px;font-size:14px;margin-top:8px;"></div>
     </div>
   </section>
 
   <!-- VIEW 5: CALENDAR STREAK & GEMS VIEW -->
-  <section id="streakView" class="hidden flex-1 overflow-y-auto px-5 py-4">
-    <div class="max-w-md mx-auto space-y-5 pb-6">
-      <div class="flex items-center justify-between">
-        <h2 id="calendarMonthTitle" class="text-3xl font-bold text-white mx-auto">December</h2>
-      </div>
+  <section id="streakView" class="view-scroll hidden">
+    <div class="container-sm" style="padding-bottom:24px;">
+      <h2 id="calendarMonthTitle" class="h2-center">December</h2>
 
-      <div class="space-y-2">
-        <div class="grid grid-cols-7 text-center text-xs text-gray-400 font-medium">
-          <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
-        </div>
-        <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+      <div class="cal-head">
+        <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
       </div>
+      <div id="calendarGrid" class="cal-grid"></div>
 
-      <div class="flex flex-col items-center justify-center py-2">
-        <div class="relative flex items-center justify-center flame-glow">
-          <svg class="w-28 h-28" viewBox="0 0 100 100">
+      <!-- Center Big Flame -->
+      <div style="text-align:center;padding:18px 0;">
+        <div style="position:relative;display:inline-flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 22px rgba(249,115,22,0.55));">
+          <svg width="108" height="108" viewBox="0 0 100 100">
             <defs>
               <linearGradient id="flameGrad" x1="0%" y1="0%" x2="0%" y2="100%">
                 <stop offset="0%" stop-color="#f97316"/>
@@ -205,127 +253,135 @@
             </defs>
             <path fill="url(#flameGrad)" d="M50 8 C50 8 78 32 78 60 C78 78 65 92 50 92 C35 92 22 78 22 60 C22 46 31 33 36 28 C35 36 40 40 40 40 C38 26 50 8 50 8 Z"/>
           </svg>
-          <span id="bigStreakNumber" class="absolute text-4xl font-extrabold text-white mt-4">0</span>
+          <span id="bigStreakNumber" style="position:absolute;font-size:34px;font-weight:800;margin-top:14px;">0</span>
         </div>
-        <div class="text-xs text-sky-300 font-semibold mt-1">Current Gems: <span id="streakViewGems">0</span> 💎</div>
+        <div style="font-size:12px;color:#7dd3fc;font-weight:600;margin-top:4px;">
+          Current Gems: <span id="streakViewGems">0</span> 💎
+        </div>
       </div>
 
-      <div class="p-4 rounded-2xl vision-card space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold text-orange-300">🔥 Daily Language Activity (+1 Streak & +5 💎)</span>
-          <span id="dailyLangTag" class="text-[11px] text-gray-400">SSC Lang</span>
+      <!-- Daily Language Activity -->
+      <div class="vcard" style="padding:16px;border-radius:18px;margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+          <span style="font-size:12px;font-weight:600;color:#fdba74;">🔥 Daily Language Activity (+1 Streak & +5 💎)</span>
+          <span id="dailyLangTag" style="font-size:11px;color:#9ca3af;">SSC Lang</span>
         </div>
-        <div id="dailyQuestionArea" class="text-xs text-gray-200">Loading daily question...</div>
+        <div id="dailyQuestionArea" style="font-size:13px;color:#e5e7eb;">Loading daily question...</div>
       </div>
 
-      <div class="space-y-3">
-        <button onclick="handleGemUnlock('2M', 50)" id="unlock2MBtn" class="w-full p-4 rounded-2xl vision-card flex items-center justify-between text-left">
-          <span class="text-sm font-medium text-white">2M Important questions unlock</span>
-          <span class="text-sm font-semibold text-amber-300 shrink-0 ml-2">50 gems</span>
-        </button>
+      <!-- 3 Unlock Cards -->
+      <button onclick="handleGemUnlock('2M', 50)" id="unlock2MBtn" class="vcard"
+        style="width:100%;padding:16px;border-radius:18px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;text-align:left;">
+        <span style="font-size:14px;font-weight:500;">2M Important questions unlock</span>
+        <span style="font-size:14px;font-weight:600;color:#fcd34d;">50 gems</span>
+      </button>
 
-        <button onclick="handleGemUnlock('4M', 60)" id="unlock4MBtn" class="w-full p-4 rounded-2xl vision-card flex items-center justify-between text-left">
-          <span class="text-sm font-medium text-white">4M Important questions unlock</span>
-          <span class="text-sm font-semibold text-amber-300 shrink-0 ml-2">60 gems</span>
-        </button>
+      <button onclick="handleGemUnlock('4M', 60)" id="unlock4MBtn" class="vcard"
+        style="width:100%;padding:16px;border-radius:18px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;text-align:left;">
+        <span style="font-size:14px;font-weight:500;">4M Important questions unlock</span>
+        <span style="font-size:14px;font-weight:600;color:#fcd34d;">60 gems</span>
+      </button>
 
-        <div id="legendChallengeCard" class="p-4 rounded-2xl vision-card text-center space-y-1">
-          <div class="text-sm font-medium text-white leading-snug">
-            Unlock 'Unbroken legend' title without breaking the streak until March 16
-          </div>
-          <div class="text-xs text-gray-400">+60 bonus gems</div>
+      <div id="legendChallengeCard" class="vcard" style="padding:16px;border-radius:18px;text-align:center;">
+        <div style="font-size:14px;font-weight:500;line-height:1.4;">
+          Unlock 'Unbroken legend' title without breaking the streak until March 16
         </div>
+        <div style="font-size:12px;color:#9ca3af;margin-top:4px;">+60 bonus gems</div>
       </div>
     </div>
   </section>
-    <!-- VIEW 6: ACHIEVEMENTS & RANKS VIEW -->
-  <section id="rankView" class="hidden flex-1 overflow-y-auto px-5 py-4">
-    <div class="max-w-md mx-auto space-y-5 pb-6 text-center">
-      <div class="pt-2 space-y-2">
-        <div class="text-7xl trophy-glow select-none">🏆</div>
-        <div class="text-2xl font-bold text-amber-300"><span id="rankViewCoins">0</span> coins</div>
+
+  <!-- VIEW 6: ACHIEVEMENTS & RANKS VIEW -->
+  <section id="rankView" class="view-scroll hidden">
+    <div class="container-sm" style="text-align:center;padding-bottom:24px;">
+      <div style="font-size:68px;filter:drop-shadow(0 0 26px rgba(250,204,21,0.45));margin-top:6px;">🏆</div>
+      <div style="font-size:22px;font-weight:700;color:#fcd34d;margin:8px 0 18px;">
+        <span id="rankViewCoins">0</span> coins
       </div>
 
-      <div id="rankCardsList" class="space-y-2.5 text-left"></div>
+      <div id="rankCardsList" style="text-align:left;margin-bottom:16px;"></div>
 
-      <div class="pt-1">
-        <div id="activeRankPill" class="w-full py-3.5 rounded-2xl gold-glow-pill text-center text-lg font-bold text-amber-300">
-          Student
-        </div>
-      </div>
+      <div id="activeRankPill" class="gold-pill">Student</div>
     </div>
   </section>
 
   <!-- VIEW 7: 2M / 4M IMPORTANT QUESTIONS VAULT -->
-  <section id="vaultView" class="hidden flex-1 overflow-y-auto px-5 py-4">
-    <div class="max-w-lg mx-auto space-y-4 pb-6">
-      <div class="flex items-center justify-between">
-        <h2 id="vaultHeading" class="text-2xl font-bold text-white">2M Important Questions</h2>
-        <span class="text-xs px-2.5 py-1 rounded-full vision-card text-sky-300">Unlocked 💎</span>
+  <section id="vaultView" class="view-scroll hidden">
+    <div class="container-md" style="padding-bottom:24px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h2 id="vaultHeading" style="font-size:22px;font-weight:700;">2M Important Questions</h2>
+        <span class="vcard" style="font-size:12px;padding:4px 10px;border-radius:999px;color:#7dd3fc;">Unlocked 💎</span>
       </div>
-      <div class="p-4 rounded-2xl vision-card space-y-3">
-        <select id="vaultSubjectSelect" onchange="populateVaultLessons()" class="w-full px-3 py-2.5 rounded-xl bg-black border border-[#2c2c2c] text-sm text-white">
+
+      <div class="vcard" style="padding:16px;border-radius:18px;margin-bottom:14px;">
+        <select id="vaultSubjectSelect" onchange="populateVaultLessons()"
+          style="width:100%;padding:11px;border-radius:12px;background:#000;border:1px solid #2c2c2c;font-size:14px;margin-bottom:10px;">
           <option value="Biology">Biology</option>
           <option value="Physics">Physics (Physical Science)</option>
           <option value="Maths">Maths</option>
           <option value="Social">Social Studies</option>
         </select>
-        <select id="vaultLessonSelect" class="w-full px-3 py-2.5 rounded-xl bg-black border border-[#2c2c2c] text-sm text-white"></select>
-        <button onclick="generateVaultQuestions()" id="vaultGenBtn" class="w-full py-2.5 rounded-xl bg-white text-black font-semibold text-sm">
+        <select id="vaultLessonSelect"
+          style="width:100%;padding:11px;border-radius:12px;background:#000;border:1px solid #2c2c2c;font-size:14px;margin-bottom:12px;">
+        </select>
+        <button onclick="generateVaultQuestions()" id="vaultGenBtn"
+          style="width:100%;padding:12px;border-radius:12px;background:#fff;color:#000;font-weight:700;font-size:14px;">
           Generate Important Questions
         </button>
       </div>
-      <div id="vaultOutput" class="hidden p-4 rounded-2xl vision-card text-sm prose"></div>
+
+      <div id="vaultOutput" class="vcard ai-msg hidden" style="padding:16px;border-radius:18px;"></div>
     </div>
   </section>
 
   <!-- BOTTOM FLOATING CHATGPT INPUT BAR -->
-  <div class="px-4 pb-4 pt-2 bg-black shrink-0 z-20">
-    <form onsubmit="handleBottomInput(event)" class="max-w-lg mx-auto rounded-[26px] bg-[#181818] border border-[#282828] px-4 py-3 space-y-2.5 shadow-2xl">
-      <input id="bottomInput" type="text" placeholder="Ask me anything..."
-        class="w-full bg-transparent text-sm text-white placeholder-gray-500 focus:outline-none" />
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-3.5 text-gray-400">
-          <button type="button" onclick="quickAction('analogy')" title="Real-Life Analogy" class="hover:text-white text-lg leading-none">+</button>
-          <button type="button" onclick="quickAction('next')" title="Next Topic" class="hover:text-white">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>
-          </button>
-          <button type="button" onclick="quickAction('quiz')" title="Start Quiz" class="hover:text-white">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07"/></svg>
-          </button>
+  <div class="bottom-bar">
+    <form onsubmit="handleBottomInput(event)" class="input-box">
+      <input id="bottomInput" type="text" placeholder="Ask me anything..." />
+      <div class="input-actions">
+        <div class="action-icons">
+          <button type="button" onclick="quickAction('analogy')" title="Real-Life Analogy" style="font-size:18px;">+</button>
+          <button type="button" onclick="quickAction('next')" title="Next Topic">🌐</button>
+          <button type="button" onclick="quickAction('quiz')" title="Start Quiz">📢</button>
         </div>
-        <div class="flex items-center gap-2.5">
-          <button type="button" onclick="quickAction('analogy')" title="Explain with Example" class="text-gray-400 hover:text-white">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg>
-          </button>
-          <button type="submit" id="bottomSendBtn" class="w-8 h-8 rounded-full bg-white text-black flex items-center justify-center hover:bg-gray-200 transition">
-            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="9" width="2" height="6" rx="1"/><rect x="11" y="5" width="2" height="14" rx="1"/><rect x="16" y="8" width="2" height="8" rx="1"/></svg>
-          </button>
+        <div class="action-icons">
+          <button type="button" onclick="quickAction('analogy')" title="Explain Simply">🎙️</button>
+          <button type="submit" id="bottomSendBtn" class="send-circle">↑</button>
         </div>
       </div>
     </form>
   </div>
 
-  <!-- SIDE / SETTINGS MODAL (Groq API Key) -->
-  <div id="menuModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-[#161616] border border-[#2c2c2c] rounded-3xl max-w-sm w-full p-6 space-y-4">
-      <div class="flex justify-between items-center">
-        <h3 class="text-base font-bold text-white">Vision Settings</h3>
-        <button onclick="closeMenuModal()" class="text-gray-400 hover:text-white">✕</button>
+  <!-- SETTINGS MODAL (Groq API Key) -->
+  <div id="menuModal" class="modal-bg hidden">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 style="font-size:16px;font-weight:700;">Vision Settings</h3>
+        <button onclick="closeMenuModal()" style="color:#9ca3af;">✕</button>
       </div>
-      <div class="space-y-1.5">
-        <label class="text-xs text-gray-400">Groq API Key (gsk_...)</label>
-        <input id="apiKeyInput" type="password" placeholder="gsk_xxxxxxxxxxxxxxxxxxxx"
-          class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-[#303030] text-sm text-white focus:outline-none focus:border-white" />
-      </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeMenuModal()" class="px-4 py-2 rounded-xl text-xs text-gray-300 hover:bg-[#242424]">Cancel</button>
-        <button onclick="saveApiKey()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white text-black">Save Key</button>
+      <label style="display:block;font-size:12px;color:#9ca3af;margin-bottom:6px;">Groq API Key (gsk_...)</label>
+      <input id="apiKeyInput" type="password" placeholder="gsk_xxxxxxxxxxxxxxxxxxxx"
+        style="width:100%;padding:11px 13px;border-radius:12px;background:#000;border:1px solid #303030;font-size:14px;color:#fff;margin-bottom:16px;" />
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button onclick="closeMenuModal()" style="padding:8px 14px;border-radius:10px;font-size:12px;color:#d1d5db;">Cancel</button>
+        <button onclick="saveApiKey()" style="padding:8px 16px;border-radius:10px;font-size:12px;font-weight:700;background:#fff;color:#000;">Save Key</button>
       </div>
     </div>
   </div>
-  
     <script>
+    // ================= 0. BUILT-IN ZERO-CDN MARKDOWN PARSER =================
+    function renderMarkdown(md) {
+      let html = escapeHtml(md);
+      html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
+      html = html.replace(/^## (.*$)/gim, '<h3>$1</h3>');
+      html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      html = html.replace(/^\s*[-•*]\s+(.*)$/gim, '<li>$1</li>');
+      html = html.replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>');
+      html = html.replace(/\n\n/g, '</p><p>');
+      html = html.replace(/\n/g, '<br/>');
+      return `<p>${html}</p>`;
+    }
+
     // ================= 1. AP SSC 2026–27 ENGLISH TEXTBOOK SYLLABUS =================
     const SYLLABUS = {
       Biology: [
@@ -452,8 +508,147 @@
       const key = (localStorage.getItem('groq_api_key') || '').trim();
       document.getElementById('apiWarningBanner').classList.toggle('hidden', key.startsWith('gsk_'));
     }
-    
-      // ================= 3. NAVIGATION & GLOW AURAS =================
+      <script>
+    // ================= 0. BUILT-IN ZERO-CDN MARKDOWN PARSER =================
+    function renderMarkdown(md) {
+      let html = escapeHtml(md);
+      html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
+      html = html.replace(/^## (.*$)/gim, '<h3>$1</h3>');
+      html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      html = html.replace(/^\s*[-•*]\s+(.*)$/gim, '<li>$1</li>');
+      html = html.replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>');
+      html = html.replace(/\n\n/g, '</p><p>');
+      html = html.replace(/\n/g, '<br/>');
+      return `<p>${html}</p>`;
+    }
+
+    // ================= 1. AP SSC 2026–27 ENGLISH TEXTBOOK SYLLABUS =================
+    const SYLLABUS = {
+      Biology: [
+        { branch: "Biology", title: "1. Life Processes" },
+        { branch: "Biology", title: "2. Control and Coordination" },
+        { branch: "Biology", title: "3. How do Organisms Reproduce?" },
+        { branch: "Biology", title: "4. Heredity" },
+        { branch: "Biology", title: "5. Our Environment" }
+      ],
+      Physics: [
+        { branch: "Chemistry", title: "1. Chemical Reactions and Equations" },
+        { branch: "Chemistry", title: "2. Acids, Bases and Salts" },
+        { branch: "Chemistry", title: "3. Metals and Non-metals" },
+        { branch: "Chemistry", title: "4. Carbon and its Compounds" },
+        { branch: "Physics", title: "5. Light – Reflection and Refraction" },
+        { branch: "Physics", title: "6. The Human Eye and the Colourful World" },
+        { branch: "Physics", title: "7. Electricity" },
+        { branch: "Physics", title: "8. Magnetic Effects of Electric Current" }
+      ],
+      Maths: [
+        { branch: "Maths", title: "1. Real Numbers" },
+        { branch: "Maths", title: "2. Polynomials" },
+        { branch: "Maths", title: "3. Pair of Linear Equations in Two Variables" },
+        { branch: "Maths", title: "4. Quadratic Equations" },
+        { branch: "Maths", title: "5. Arithmetic Progressions" },
+        { branch: "Maths", title: "6. Triangles" },
+        { branch: "Maths", title: "7. Coordinate Geometry" },
+        { branch: "Maths", title: "8. Introduction to Trigonometry" },
+        { branch: "Maths", title: "9. Some Applications of Trigonometry" },
+        { branch: "Maths", title: "10. Circles" },
+        { branch: "Maths", title: "11. Areas Related to Circles" },
+        { branch: "Maths", title: "12. Surface Areas and Volumes" },
+        { branch: "Maths", title: "13. Statistics" },
+        { branch: "Maths", title: "14. Probability" }
+      ],
+            Social: [
+        { branch: "History", title: "1. The Rise of Nationalism in Europe" },
+        { branch: "History", title: "2. Nationalism in India" },
+        { branch: "History", title: "3. The Making of a Global World" },
+        { branch: "History", title: "4. The Age of Industrialisation" },
+        { branch: "History", title: "5. Print Culture and the Modern World" },
+        { branch: "Geography", title: "6. Resources and Development" },
+        { branch: "Geography", title: "7. Forest and Wildlife Resources" },
+        { branch: "Geography", title: "8. Water Resources" },
+        { branch: "Geography", title: "9. Agriculture" },
+        { branch: "Geography", title: "10. Minerals and Energy Resources" },
+        { branch: "Geography", title: "11. Manufacturing Industries" },
+        { branch: "Geography", title: "12. Lifelines of National Economy" },
+        { branch: "Civics", title: "13. Power Sharing" },
+        { branch: "Civics", title: "14. Federalism" },
+        { branch: "Civics", title: "15. Gender, Religion and Caste" },
+        { branch: "Civics", title: "16. Political Parties" },
+        { branch: "Civics", title: "17. Outcomes of Democracy" },
+        { branch: "Economics", title: "18. Development" },
+        { branch: "Economics", title: "19. Sectors of the Indian Economy" },
+        { branch: "Economics", title: "20. Money and Credit" },
+        { branch: "Economics", title: "21. Globalisation and the Indian Economy" },
+        { branch: "Economics", title: "22. Consumer Rights" }
+      ]
+    };
+
+    const RANKS = [
+      { coins: 500, title: "Rookie" },
+      { coins: 1000, title: "Scholar" },
+      { coins: 1500, title: "Prodigy" },
+      { coins: 2000, title: "Master" },
+      { coins: 2250, title: "GrandMaster" }
+    ];
+
+    // ================= 2. APP STATE & STORAGE =================
+    let currentView = 'home';
+    let selectedSubject = '';
+    let selectedLesson = '';
+    let currentSocialFilter = 'All';
+    let chatHistory = [];
+    let isGenerating = false;
+
+    let quizList = [];
+    let currentQuizIdx = 0;
+    let currentDailyQ = null;
+    let activeVaultType = '2M';
+
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function getYesterdayStr() {
+      const d = new Date();
+      d.setDate(d.getDate() - 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getQuizCoins() { return parseInt(localStorage.getItem('vision_quiz_coins') || '0', 10); }
+    function addQuizCoins(amt) {
+      localStorage.setItem('vision_quiz_coins', getQuizCoins() + amt);
+      updateHeaderBadges();
+    }
+
+    function getStreakData() {
+      const data = JSON.parse(localStorage.getItem('vision_streak_data') || '{"streak":0,"gems":0,"lastDate":"","activeDays":[],"unlocked2M":false,"unlocked4M":false,"legend":false}');
+      if (data.lastDate && data.lastDate !== getTodayStr() && data.lastDate !== getYesterdayStr()) {
+        data.streak = 0;
+        localStorage.setItem('vision_streak_data', JSON.stringify(data));
+      }
+      return data;
+    }
+    function saveStreakData(data) {
+      localStorage.setItem('vision_streak_data', JSON.stringify(data));
+      updateHeaderBadges();
+    }
+
+    function updateHeaderBadges() {
+      const sData = getStreakData();
+      const badge = document.getElementById('navStreakBadge');
+      if (sData.streak > 0) {
+        badge.textContent = sData.streak;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function checkApiKeyUI() {
+      const key = (localStorage.getItem('groq_api_key') || '').trim();
+      document.getElementById('apiWarningBanner').classList.toggle('hidden', key.startsWith('gsk_'));
+    }
+        // ================= 3. NAVIGATION & GLOW AURAS =================
     function switchView(view) {
       currentView = view;
       const views = ['home', 'syllabus', 'chat', 'quiz', 'streak', 'rank', 'vault'];
@@ -462,8 +657,8 @@
         if (el) el.classList.toggle('hidden', v !== view);
       });
 
-      document.getElementById('navTrophyBtn').classList.toggle('icon-aura-gold', view === 'rank');
-      document.getElementById('navStreakBtn').classList.toggle('icon-aura-fire', view === 'streak');
+      document.getElementById('navTrophyBtn').classList.toggle('aura-gold', view === 'rank');
+      document.getElementById('navStreakBtn').classList.toggle('aura-fire', view === 'streak');
 
       const bcBar = document.getElementById('breadcrumbBar');
       const bcText = document.getElementById('breadcrumbText');
@@ -491,7 +686,13 @@
       selectedSubject = subject;
       currentSocialFilter = 'All';
       document.getElementById('subjectTitle').textContent = subject;
-      document.getElementById('socialBranchTabs').classList.toggle('hidden', subject !== 'Social');
+      const tabs = document.getElementById('socialBranchTabs');
+      if (subject === 'Social') {
+        tabs.classList.remove('hidden');
+        tabs.style.display = 'flex';
+      } else {
+        tabs.classList.add('hidden');
+      }
       renderLessonList();
       switchView('syllabus');
     }
@@ -500,9 +701,9 @@
       currentSocialFilter = branch;
       document.querySelectorAll('.branch-pill').forEach(btn => {
         const active = btn.textContent === branch;
-        btn.className = active
-          ? "branch-pill px-3 py-1 rounded-full text-xs font-medium bg-white text-black"
-          : "branch-pill px-3 py-1 rounded-full text-xs font-medium vision-card text-gray-300";
+        btn.style.background = active ? '#fff' : '#161616';
+        btn.style.color = active ? '#000' : '#d1d5db';
+        btn.style.fontWeight = active ? '600' : '400';
       });
       renderLessonList();
     }
@@ -516,9 +717,9 @@
 
       lessons.forEach(item => {
         const btn = document.createElement('button');
-        btn.className = "w-full h-13 py-3.5 px-5 rounded-full vision-card text-center text-[15px] font-medium text-gray-100 flex items-center justify-center gap-2";
+        btn.className = "vcard lesson-pill";
         btn.innerHTML = selectedSubject === 'Social' && currentSocialFilter === 'All'
-          ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-[#242424] text-gray-400">${item.branch}</span><span>${escapeHtml(item.title)}</span>`
+          ? `<span style="font-size:10px;padding:2px 8px;border-radius:999px;background:#242424;color:#9ca3af;">${item.branch}</span><span>${escapeHtml(item.title)}</span>`
           : `<span>${escapeHtml(item.title)}</span>`;
         btn.onclick = () => startLessonChat(item.title);
         container.appendChild(btn);
@@ -593,7 +794,7 @@ Format your response EXACTLY like this:
 1. Start with a bold heading: **Summary of the Lesson**
 2. Write a clear, beginner-friendly 1-paragraph summary of this lesson in Tenglish.
 3. On a new line write: **ye topic neeku ardham kaledhu**
-4. Below that, list all main topics of this lesson as clean bullet points (• Topic name).`
+4. Below that, list all main topics of this lesson as clean bullet points (- Topic name).`
         }
       ];
 
@@ -603,8 +804,8 @@ Format your response EXACTLY like this:
     function appendUserBubble(text) {
       const inner = document.getElementById('messagesInner');
       const div = document.createElement('div');
-      div.className = "flex justify-end";
-      div.innerHTML = `<div class="max-w-[85%] px-4 py-3 rounded-2xl vision-card text-sm text-white leading-relaxed">${escapeHtml(text)}</div>`;
+      div.className = "user-bubble-wrap";
+      div.innerHTML = `<div class="user-bubble">${escapeHtml(text)}</div>`;
       inner.appendChild(div);
       scrollChatToBottom();
     }
@@ -613,8 +814,8 @@ Format your response EXACTLY like this:
       const inner = document.getElementById('messagesInner');
       const div = document.createElement('div');
       div.id = "typingIndicator";
-      div.className = "text-gray-400 text-sm py-2 flex items-center gap-1";
-      div.innerHTML = `<span class="typing-dot">●</span><span class="typing-dot">●</span><span class="typing-dot">●</span>`;
+      div.style.cssText = "color:#9ca3af;font-size:14px;padding:8px 0;";
+      div.textContent = "Vision is thinking...";
       inner.appendChild(div);
       scrollChatToBottom();
     }
@@ -627,18 +828,19 @@ Format your response EXACTLY like this:
     function appendAIBubble(markdownText, showQuizPromptCard = false) {
       const inner = document.getElementById('messagesInner');
       const div = document.createElement('div');
-      div.className = "space-y-4";
-      div.innerHTML = `<div class="text-[15px] text-gray-100 prose">${marked.parse(markdownText)}</div>`;
+      div.className = "ai-msg";
+      div.innerHTML = renderMarkdown(markdownText);
 
       if (showQuizPromptCard) {
         const promptCard = document.createElement('div');
-        promptCard.className = "p-5 rounded-2xl vision-card space-y-3 mt-4";
+        promptCard.className = "vcard";
+        promptCard.style.cssText = "padding:18px;border-radius:18px;margin-top:14px;";
         promptCard.innerHTML = `
-          <p class="text-[15px] text-white font-medium leading-snug">
+          <p style="font-size:15px;color:#fff;font-weight:500;line-height:1.45;margin-bottom:12px;">
             We have completed the lesson.<br/>
             Would you like to take a quiz and earn coins to unlock Titles
           </p>
-          <button onclick="startQuizFlow()" class="px-5 py-2.5 rounded-full bg-white text-black text-xs font-bold hover:bg-gray-200 transition">
+          <button onclick="startQuizFlow()" style="padding:10px 18px;border-radius:999px;background:#fff;color:#000;font-size:12px;font-weight:700;">
             🎯 Start 5-Question Quiz (+50 🪙)
           </button>
         `;
@@ -703,7 +905,7 @@ Format your response EXACTLY like this:
       chatHistory.push({ role: "user", content: msg });
       generateAndRenderAI(false);
     }
-        // ================= 6. ONE-QUESTION-AT-A-TIME QUIZ ENGINE (MOCKUP 5) =================
+        // ================= 6. ONE-QUESTION-AT-A-TIME QUIZ ENGINE =================
     async function startQuizFlow() {
       if (isGenerating) return;
       isGenerating = true;
@@ -767,7 +969,7 @@ Return ONLY valid JSON:
 
       q.options.forEach((opt, idx) => {
         const btn = document.createElement('button');
-        btn.className = "quiz-opt-btn w-full p-4 rounded-2xl vision-card text-left text-base font-medium text-white transition";
+        btn.className = "vcard quiz-opt";
         btn.textContent = opt;
         btn.onclick = () => selectQuizOption(idx);
         container.appendChild(btn);
@@ -776,17 +978,17 @@ Return ONLY valid JSON:
 
     function selectQuizOption(chosenIdx) {
       const q = quizList[currentQuizIdx];
-      const buttons = document.querySelectorAll('.quiz-opt-btn');
+      const buttons = document.querySelectorAll('.quiz-opt');
       if (buttons[0].disabled) return;
 
       buttons.forEach((btn, idx) => {
         btn.disabled = true;
         if (idx === q.answerIndex) {
           btn.style.borderColor = "#10b981";
-          btn.style.backgroundColor = "rgba(16, 185, 129, 0.18)";
+          btn.style.background = "rgba(16, 185, 129, 0.18)";
         } else if (idx === chosenIdx) {
           btn.style.borderColor = "#f43f5e";
-          btn.style.backgroundColor = "rgba(244, 63, 94, 0.18)";
+          btn.style.background = "rgba(244, 63, 94, 0.18)";
         }
       });
 
@@ -798,12 +1000,12 @@ Return ONLY valid JSON:
       const isLast = currentQuizIdx >= quizList.length - 1;
 
       fbBox.innerHTML = `
-        <div class="font-semibold ${isCorrect ? 'text-emerald-400' : 'text-rose-400'}">
+        <div style="font-weight:700;color:${isCorrect ? '#34d399' : '#fb7185'};margin-bottom:6px;">
           ${isCorrect ? '✅ Correct! +10 🪙 added' : '❌ Wrong Answer'}
         </div>
-        <p class="text-xs text-gray-300 leading-relaxed">${escapeHtml(q.explanation)}</p>
+        <p style="font-size:13px;color:#d1d5db;line-height:1.45;margin-bottom:12px;">${escapeHtml(q.explanation)}</p>
         <button onclick="${isLast ? 'finishQuiz()' : 'nextQuizQuestion()'}"
-          class="w-full py-2.5 rounded-xl bg-white text-black text-xs font-bold hover:bg-gray-200 transition">
+          style="width:100%;padding:11px;border-radius:12px;background:#fff;color:#000;font-size:13px;font-weight:700;">
           ${isLast ? '🏆 Finish Quiz & View Trophy Ranks' : 'Next Question →'}
         </button>
       `;
@@ -817,7 +1019,7 @@ Return ONLY valid JSON:
     function finishQuiz() {
       openRankView();
     }
-        // ================= 7. CALENDAR STREAK, GEMS & MARCH 16 VIEW (MOCKUP 6) =================
+        // ================= 7. CALENDAR STREAK, GEMS & MARCH 16 VIEW =================
     function openStreakView() {
       switchView('streak');
       const sData = getStreakData();
@@ -845,19 +1047,15 @@ Return ONLY valid JSON:
       grid.innerHTML = '';
 
       for (let i = 0; i < firstDay; i++) {
-        grid.innerHTML += `<div class="h-10 rounded-lg bg-[#0d0d0d]"></div>`;
+        grid.innerHTML += `<div class="cal-cell" style="background:#0d0d0d;border-color:transparent;"></div>`;
       }
 
       for (let d = 1; d <= daysInMonth; d++) {
         const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
         const isDone = activeSet.has(dateStr);
         const isToday = d === todayDate;
-
-        const cellClass = isToday
-          ? "h-10 rounded-lg bg-orange-500/30 border border-orange-400 flex items-center justify-center text-xs font-bold text-white shadow-[0_0_12px_rgba(249,115,22,0.4)]"
-          : "h-10 rounded-lg bg-[#161616] border border-[#222] flex items-center justify-center text-xs font-medium text-gray-200";
-
-        grid.innerHTML += `<div class="${cellClass}">${d}${isDone ? '🔥' : ''}</div>`;
+        const cls = isToday ? "cal-cell cal-today" : "cal-cell";
+        grid.innerHTML += `<div class="${cls}">${d}${isDone ? '🔥' : ''}</div>`;
       }
     }
 
@@ -866,17 +1064,17 @@ Return ONLY valid JSON:
       const btn4M = document.getElementById('unlock4MBtn');
 
       btn2M.innerHTML = sData.unlocked2M
-        ? `<span class="text-sm font-medium text-emerald-400">2M Important questions unlocked ✅</span><span class="text-xs text-gray-400">Open →</span>`
-        : `<span class="text-sm font-medium text-white">2M Important questions unlock</span><span class="text-sm font-semibold text-amber-300">50 gems</span>`;
+        ? `<span style="font-size:14px;font-weight:500;color:#34d399;">2M Important questions unlocked ✅</span><span style="font-size:12px;color:#9ca3af;">Open →</span>`
+        : `<span style="font-size:14px;font-weight:500;">2M Important questions unlock</span><span style="font-size:14px;font-weight:600;color:#fcd34d;">50 gems</span>`;
 
       btn4M.innerHTML = sData.unlocked4M
-        ? `<span class="text-sm font-medium text-emerald-400">4M Important questions unlocked ✅</span><span class="text-xs text-gray-400">Open →</span>`
-        : `<span class="text-sm font-medium text-white">4M Important questions unlock</span><span class="text-sm font-semibold text-amber-300">60 gems</span>`;
+        ? `<span style="font-size:14px;font-weight:500;color:#34d399;">4M Important questions unlocked ✅</span><span style="font-size:12px;color:#9ca3af;">Open →</span>`
+        : `<span style="font-size:14px;font-weight:500;">4M Important questions unlock</span><span style="font-size:14px;font-weight:600;color:#fcd34d;">60 gems</span>`;
 
       if (sData.legend) {
         document.getElementById('legendChallengeCard').innerHTML = `
-          <div class="text-sm font-bold text-amber-300">👑 Title Unlocked: Unbroken Legend!</div>
-          <div class="text-xs text-gray-300">March 16 Unbroken Streak Completed (+60 bonus gems)</div>
+          <div style="font-size:14px;font-weight:700;color:#fcd34d;">👑 Title Unlocked: Unbroken Legend!</div>
+          <div style="font-size:12px;color:#d1d5db;margin-top:4px;">March 16 Unbroken Streak Completed (+60 bonus gems)</div>
         `;
       }
     }
@@ -885,14 +1083,14 @@ Return ONLY valid JSON:
       const qArea = document.getElementById('dailyQuestionArea');
       if (sData.lastDate === getTodayStr()) {
         document.getElementById('dailyLangTag').textContent = "Completed ✅";
-        qArea.innerHTML = `<div class="text-emerald-400 font-medium">Eeroju language challenge complete ayyindi (+1 🔥 & +5 💎). Repu malli ra mawa!</div>`;
+        qArea.innerHTML = `<div style="color:#34d399;font-weight:500;">Eeroju language challenge complete ayyindi (+1 🔥 & +5 💎). Repu malli ra mawa!</div>`;
         return;
       }
 
       const langs = ["Telugu", "English", "Hindi"];
       const randomLang = langs[new Date().getDate() % 3];
       document.getElementById('dailyLangTag').textContent = `${randomLang} (AP SSC)`;
-      qArea.innerHTML = `<div class="text-gray-400">Loading today's ${randomLang} question...</div>`;
+      qArea.innerHTML = `<div style="color:#9ca3af;">Loading today's ${randomLang} question...</div>`;
 
       try {
         const raw = await callGroqAPI([
@@ -911,18 +1109,18 @@ Return ONLY valid JSON:
 
         currentDailyQ = JSON.parse(raw.replace(/```json|```/g, '').trim());
         qArea.innerHTML = `
-          <p class="text-white font-medium mb-2">${escapeHtml(currentDailyQ.question)}</p>
-          <div class="space-y-1.5">
+          <p style="color:#fff;font-weight:500;margin-bottom:8px;">${escapeHtml(currentDailyQ.question)}</p>
+          <div>
             ${currentDailyQ.options.map((opt, idx) => `
-              <button onclick="submitDailyChallenge(${idx})" class="daily-opt w-full text-left px-3 py-2 rounded-xl bg-black border border-[#2c2c2c] hover:border-gray-500 text-gray-200 transition">
+              <button onclick="submitDailyChallenge(${idx})" class="daily-opt"
+                style="width:100%;text-align:left;padding:9px 12px;border-radius:12px;background:#000;border:1px solid #2c2c2c;color:#e5e7eb;margin-bottom:6px;display:block;">
                 <strong>${['A','B','C','D'][idx]}.</strong> ${escapeHtml(opt)}
               </button>
             `).join('')}
           </div>
-          <div id="dailyFeedback" class="mt-2"></div>
         `;
       } catch (err) {
-        qArea.innerHTML = `<div class="text-rose-400">⚠️ ${err.message}</div>`;
+        qArea.innerHTML = `<div style="color:#fb7185;">⚠️ ${err.message}</div>`;
       }
     }
 
@@ -993,23 +1191,23 @@ Return ONLY valid JSON:
       btn.disabled = true;
       btn.textContent = "Generating...";
       out.classList.remove('hidden');
-      out.innerHTML = `<p class="text-gray-400">Preparing AP SSC ${activeVaultType} Important Questions...</p>`;
+      out.innerHTML = `<p style="color:#9ca3af;">Preparing AP SSC ${activeVaultType} Important Questions...</p>`;
 
       try {
         const reply = await callGroqAPI([
           { role: "system", content: "You are an AP SSC 10th Class Public Exam expert. Give clean, exam-ready answers." },
           { role: "user", content: `Provide the Top 6 Most Expected **${activeVaultType} Important Questions** with crisp, board-exam-ready answers for AP Class 10 ${subj} — Lesson: "${lesson}".` }
         ], false);
-        out.innerHTML = marked.parse(reply);
+        out.innerHTML = renderMarkdown(reply);
       } catch (err) {
-        out.innerHTML = `<p class="text-rose-400">⚠️ ${err.message}</p>`;
+        out.innerHTML = `<p style="color:#fb7185;">⚠️ ${err.message}</p>`;
       } finally {
         btn.disabled = false;
         btn.textContent = "Generate Important Questions";
       }
     }
 
-    // ================= 9. TROPHY ACHIEVEMENTS VIEW (MOCKUP 7) =================
+    // ================= 9. TROPHY ACHIEVEMENTS VIEW =================
     function openRankView() {
       switchView('rank');
       const coins = getQuizCoins();
@@ -1024,9 +1222,9 @@ Return ONLY valid JSON:
       document.getElementById('rankCardsList').innerHTML = RANKS.map(r => {
         const unlocked = coins >= r.coins;
         return `
-          <div class="p-4 rounded-2xl vision-card flex items-center justify-between ${unlocked ? 'border-amber-500/40' : ''}">
-            <span class="text-base font-semibold text-white">${r.coins} coins -&gt; ${r.title}</span>
-            <span class="text-xs">${unlocked ? '✅' : '🔒'}</span>
+          <div class="vcard" style="padding:16px 18px;border-radius:18px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;${unlocked ? 'border-color:rgba(245,158,11,0.45);' : ''}">
+            <span style="font-size:15px;font-weight:600;color:#fff;">${r.coins} coins -&gt; ${r.title}</span>
+            <span style="font-size:12px;">${unlocked ? '✅' : '🔒'}</span>
           </div>
         `;
       }).join('');
@@ -1066,5 +1264,3 @@ Return ONLY valid JSON:
   </script>
 </body>
 </html>
-
-    
